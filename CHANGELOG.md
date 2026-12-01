@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The Gradle libraries are updated (Compose BOM 2026.11, AGP 9.5.3, Gradle 9.9.2), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 35.
+
 ## [0.3.5]
 
 - **The notice of a newer version is not renewed by the same version:** a notice for the version already kept no longer rewrites its arrival instant, so it expires three days after it first arrived instead of being kept alive by every repeat.
