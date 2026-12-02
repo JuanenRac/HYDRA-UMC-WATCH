@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.3.6] - The Gradle libraries are updated
 
 - The Gradle libraries are updated (Compose BOM 2026.11, AGP 9.5.3, Gradle 9.9.2), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 35.
 - **The README says that the presence heartbeat is passed on:** the relay of the phone and the rule of the server exist, both optional and off by default.
