@@ -66,8 +66,12 @@ val appVersionName = "$appVersionMajor.$appVersionMinor.$appVersionPatch" +
 
 android {
     namespace = "com.hydraumc.watch"
-    // 37 required by the Compose 1.12 libraries (BOM 2026.09); compiling against a newer API level does not change targetSdk.
-    compileSdk = 37
+    // 37.1 required by the Compose 1.13 libraries (BOM 2026.11); compiling against a newer minor level of the API does not change targetSdk.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // Data Layer accepts messages only between packages with an identical
