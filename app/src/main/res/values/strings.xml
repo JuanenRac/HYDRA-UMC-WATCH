@@ -172,4 +172,23 @@
     <string name="common_select_a_robot">Select a robot</string>
     <string name="stop_restored_line">Server stopped after a restart: an administrator must release it</string>
     <string name="release_notice_line">New version available: %1$s</string>
+    <string name="safety_refresh">Safety limits</string>
+    <string name="safety_loading">Requesting the safety limits…</string>
+    <string name="safety_on">on</string>
+    <string name="safety_off">off</string>
+    <string name="safety_field_arm">Jog armed first: %1$s</string>
+    <string name="safety_field_controller">Controller id needed: %1$s</string>
+    <string name="safety_field_motion">Motion request 2.0: %1$s</string>
+    <string name="safety_field_preset">Highest preset: %1$s</string>
+    <string name="safety_preset_slow">slow</string>
+    <string name="safety_preset_medium">medium</string>
+    <string name="safety_preset_fast">fast</string>
+    <string name="safety_second_tap">Tap again: %1$s</string>
+    <string name="safety_tap_again">Tap the same line again within %1$d s to change it.</string>
+    <string name="safety_sent">Sent to the phone…</string>
+    <string name="safety_not_sent">Not sent: the phone did not answer.</string>
+    <string name="safety_outcome_applied">Done: the server has it.</string>
+    <string name="safety_outcome_needs_phone">This lowers a protection: do it in the phone app.</string>
+    <string name="safety_outcome_refused">The server did not accept it.</string>
+    <string name="safety_numbers_phone">Audit every %1$d s. Numbers are changed on the phone.</string>
 </resources>

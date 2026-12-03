@@ -172,4 +172,23 @@
     <string name="common_select_a_robot">Sélectionnez un robot</string>
     <string name="stop_restored_line">Serveur arrêté après un redémarrage : un administrateur doit le libérer</string>
     <string name="release_notice_line">Nouvelle version disponible : %1$s</string>
+    <string name="safety_refresh">Limites de sécurité</string>
+    <string name="safety_loading">Demande des limites de sécurité…</string>
+    <string name="safety_on">oui</string>
+    <string name="safety_off">non</string>
+    <string name="safety_field_arm">Jog armé d\'abord : %1$s</string>
+    <string name="safety_field_controller">Contrôleur requis : %1$s</string>
+    <string name="safety_field_motion">Demande de mouvement 2.0 : %1$s</string>
+    <string name="safety_field_preset">Préréglage maximal : %1$s</string>
+    <string name="safety_preset_slow">lent</string>
+    <string name="safety_preset_medium">moyen</string>
+    <string name="safety_preset_fast">rapide</string>
+    <string name="safety_second_tap">Touchez encore : %1$s</string>
+    <string name="safety_tap_again">Touchez la même ligne dans les %1$d s pour changer.</string>
+    <string name="safety_sent">Envoyé au téléphone…</string>
+    <string name="safety_not_sent">Non envoyé : le téléphone n\'a pas répondu.</string>
+    <string name="safety_outcome_applied">Fait : le serveur l\'a pris.</string>
+    <string name="safety_outcome_needs_phone">Cela abaisse une protection : faites-le dans l\'application du téléphone.</string>
+    <string name="safety_outcome_refused">Le serveur ne l\'a pas accepté.</string>
+    <string name="safety_numbers_phone">Journal toutes les %1$d s. Les nombres se changent sur le téléphone.</string>
 </resources>

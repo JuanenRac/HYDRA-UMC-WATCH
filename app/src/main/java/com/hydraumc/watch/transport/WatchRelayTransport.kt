@@ -31,6 +31,12 @@ object WatchRelayPaths {
     const val STOP_RESTORED = "/hydra-umc/stop-restored/v1"
     /** Phone -> watch: a newer release exists (the phone decided; the watch only shows it). */
     const val RELEASE_NOTICE = "/hydra-umc/release-notice/v1"
+    /** Watch -> phone: asks for the four safety limits the watch shows (the answer comes on [SAFETY_LIMITS]). */
+    const val SAFETY_LIMITS_REQUEST = "/hydra-umc/safety-limits-request/v1"
+    /** Watch -> phone: one of the four limits set to a value; the phone applies it only when it does not lower a protection. */
+    const val SAFETY_LIMITS_CHANGE = "/hydra-umc/safety-limits-change/v1"
+    /** Phone -> watch: the four limits, with what became of a change when there was one. */
+    const val SAFETY_LIMITS = "/hydra-umc/safety-limits/v1"
     /** Phone -> watch: an alert to surface and vibrate on the wrist. */
     const val ALERT = "/hydra-umc/alert/v1"
     /** Watch -> phone: the heartbeat of the presence of the operator. */
@@ -80,6 +86,19 @@ class WatchRelayTransport(
     fun requestServerSecurity(onResult: (Result<Unit>) -> Unit) {
         // like the status request: idempotent, so it is fine to retry
         sendWithRetry(WatchRelayPaths.SERVER_SECURITY_REQUEST, "{}", attempt = 1, onResult)
+    }
+
+    fun requestSafetyLimits(onResult: (Result<Unit>) -> Unit) {
+        // a reading: idempotent, so it is fine to retry
+        sendWithRetry(WatchRelayPaths.SAFETY_LIMITS_REQUEST, "{}", attempt = 1, onResult)
+    }
+
+    /**
+     * One change of a safety limit, after two deliberate taps. Sent once and never retried: the person looks at the answer (applied, to do on the
+     * phone or refused) and asks again if the message did not arrive.
+     */
+    fun sendSafetyLimitsChange(change: SyncMessage.SafetyLimitsChange, onResult: (Result<Unit>) -> Unit) {
+        send(WatchRelayPaths.SAFETY_LIMITS_CHANGE, change.toJson(), onResult)
     }
 
     /**

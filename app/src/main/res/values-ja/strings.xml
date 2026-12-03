@@ -172,4 +172,23 @@
     <string name="common_select_a_robot">ロボットを選択してください</string>
     <string name="stop_restored_line">再起動後にサーバーが停止中：管理者が解除する必要があります</string>
     <string name="release_notice_line">新しいバージョンがあります: %1$s</string>
+    <string name="safety_refresh">安全限界</string>
+    <string name="safety_loading">安全限界を要求中…</string>
+    <string name="safety_on">オン</string>
+    <string name="safety_off">オフ</string>
+    <string name="safety_field_arm">ジョグ先に有効化：%1$s</string>
+    <string name="safety_field_controller">コントローラー必須：%1$s</string>
+    <string name="safety_field_motion">動作リクエスト2.0：%1$s</string>
+    <string name="safety_field_preset">最高プリセット：%1$s</string>
+    <string name="safety_preset_slow">低速</string>
+    <string name="safety_preset_medium">中速</string>
+    <string name="safety_preset_fast">高速</string>
+    <string name="safety_second_tap">もう一度タップ：%1$s</string>
+    <string name="safety_tap_again">変更するには %1$d 秒以内に同じ行をもう一度タップしてください。</string>
+    <string name="safety_sent">電話に送信しました…</string>
+    <string name="safety_not_sent">送信できません：電話から応答がありません。</string>
+    <string name="safety_outcome_applied">完了：サーバーに反映されました。</string>
+    <string name="safety_outcome_needs_phone">保護が下がるため、電話のアプリで行ってください。</string>
+    <string name="safety_outcome_refused">サーバーが受け付けませんでした。</string>
+    <string name="safety_numbers_phone">記録間隔 %1$d 秒。数値は電話で変更します。</string>
 </resources>

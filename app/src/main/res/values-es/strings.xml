@@ -172,4 +172,23 @@
     <string name="common_select_a_robot">Selecciona un robot</string>
     <string name="stop_restored_line">Servidor detenido tras un reinicio: un administrador debe liberarlo</string>
     <string name="release_notice_line">Hay una versión nueva: %1$s</string>
+    <string name="safety_refresh">Límites de seguridad</string>
+    <string name="safety_loading">Pidiendo los límites de seguridad…</string>
+    <string name="safety_on">sí</string>
+    <string name="safety_off">no</string>
+    <string name="safety_field_arm">Armar el jog antes: %1$s</string>
+    <string name="safety_field_controller">Controlador obligatorio: %1$s</string>
+    <string name="safety_field_motion">Petición de movimiento 2.0: %1$s</string>
+    <string name="safety_field_preset">Preajuste máximo: %1$s</string>
+    <string name="safety_preset_slow">lento</string>
+    <string name="safety_preset_medium">medio</string>
+    <string name="safety_preset_fast">rápido</string>
+    <string name="safety_second_tap">Toca otra vez: %1$s</string>
+    <string name="safety_tap_again">Toca la misma línea otra vez en %1$d s para cambiarla.</string>
+    <string name="safety_sent">Enviado al teléfono…</string>
+    <string name="safety_not_sent">No enviado: el teléfono no respondió.</string>
+    <string name="safety_outcome_applied">Hecho: el servidor lo tiene.</string>
+    <string name="safety_outcome_needs_phone">Esto baja una protección: hazlo en la app del teléfono.</string>
+    <string name="safety_outcome_refused">El servidor no lo aceptó.</string>
+    <string name="safety_numbers_phone">Registro cada %1$d s. Los números se cambian en el teléfono.</string>
 </resources>

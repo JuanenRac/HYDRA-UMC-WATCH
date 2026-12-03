@@ -172,4 +172,23 @@
     <string name="common_select_a_robot">Roboter auswählen</string>
     <string name="stop_restored_line">Server nach Neustart angehalten: ein Administrator muss ihn freigeben</string>
     <string name="release_notice_line">Neue Version verfügbar: %1$s</string>
+    <string name="safety_refresh">Sicherheitsgrenzen</string>
+    <string name="safety_loading">Sicherheitsgrenzen werden abgefragt…</string>
+    <string name="safety_on">an</string>
+    <string name="safety_off">aus</string>
+    <string name="safety_field_arm">Jog erst scharf: %1$s</string>
+    <string name="safety_field_controller">Controller nötig: %1$s</string>
+    <string name="safety_field_motion">Bewegungsanfrage 2.0: %1$s</string>
+    <string name="safety_field_preset">Höchste Voreinstellung: %1$s</string>
+    <string name="safety_preset_slow">langsam</string>
+    <string name="safety_preset_medium">mittel</string>
+    <string name="safety_preset_fast">schnell</string>
+    <string name="safety_second_tap">Nochmals tippen: %1$s</string>
+    <string name="safety_tap_again">Tippen Sie dieselbe Zeile innerhalb von %1$d s noch einmal, um zu ändern.</string>
+    <string name="safety_sent">An das Telefon gesendet…</string>
+    <string name="safety_not_sent">Nicht gesendet: Das Telefon antwortete nicht.</string>
+    <string name="safety_outcome_applied">Erledigt: Der Server hat es.</string>
+    <string name="safety_outcome_needs_phone">Das senkt einen Schutz: Bitte in der Telefon-App ausführen.</string>
+    <string name="safety_outcome_refused">Der Server hat es nicht angenommen.</string>
+    <string name="safety_numbers_phone">Protokoll alle %1$d s. Zahlen ändert man am Telefon.</string>
 </resources>

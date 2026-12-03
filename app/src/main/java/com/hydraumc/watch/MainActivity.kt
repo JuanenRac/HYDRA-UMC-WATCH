@@ -61,6 +61,8 @@ import com.hydraumc.watch.transport.CriticalActionGate
 import com.hydraumc.watch.transport.LastKnownStateCache
 import com.hydraumc.watch.transport.LastRelayStore
 import com.hydraumc.watch.transport.ReleaseNoticeStore
+import com.hydraumc.watch.transport.SafetyChangeConfirmation
+import com.hydraumc.watch.transport.SafetyTapResult
 import com.hydraumc.watch.transport.RelayNotifier
 import com.hydraumc.watch.transport.SharedPrefsKeyValueStore
 import com.hydraumc.watch.transport.PendingVoiceRequest
@@ -84,6 +86,11 @@ class MainActivity : ComponentActivity() {
     private var systemStatus by mutableStateOf<String?>(null)
     private var systemStatusStale by mutableStateOf(false)
     private var securityStatus by mutableStateOf<String?>(null)
+    // The four safety limits the phone reported, the one waiting for its second tap and the sentence about the last change (nothing is kept).
+    private var safetyLimits by mutableStateOf<SyncMessage.SafetyLimitsStatus?>(null)
+    private var safetyArmed by mutableStateOf<String?>(null)
+    private var safetyNote by mutableStateOf<String?>(null)
+    private val safetyConfirmation = SafetyChangeConfirmation()
     /** The line of the flash cycle the phone reports (phase and percent); null when there is none or it ended a while ago. */
     private var canOtaLine by mutableStateOf<String?>(null)
     private val canOtaClear = Runnable { canOtaLine = null }
@@ -260,6 +267,18 @@ class MainActivity : ComponentActivity() {
                     // read only and silent: one line, no speech, no vibration, no notification
                     releaseNoticeLine = getString(R.string.release_notice_line, message.version)
                 }
+                is SyncMessage.SafetyLimitsStatus -> {
+                    // the four limits as the server holds them; after a change the sentence says what became of it (a change that would lower a protection is made on the phone)
+                    safetyLimits = message
+                    safetyArmed = null
+                    safetyNote = when (message.outcome) {
+                        "applied" -> getString(R.string.safety_outcome_applied)
+                        "needs_phone" -> getString(R.string.safety_outcome_needs_phone)
+                        "refused" -> getString(R.string.safety_outcome_refused)
+                        else -> null
+                    }
+                    if (message.outcome != null) hapticAlertPlayer.play(if (message.outcome == "applied") AlertSeverity.INFO else AlertSeverity.WARNING)
+                }
                 is SyncMessage.ServerSecurityStatus -> {
                     // read only: it is shown, never acted on, and it does not speak or vibrate (it is a glance, not an alert)
                     securityStatus = securityStatusText(message)
@@ -314,6 +333,43 @@ class MainActivity : ComponentActivity() {
         val turningOff = PresenceHeartbeatService.running
         if (turningOff) PresenceHeartbeatService.stop(this) else PresenceHeartbeatService.start(this)
         presenceOn = !turningOff
+    }
+
+    /** A tap on one of the four safety limits: the first arms it, the second (not too soon, not too late) sends the change once. */
+    private fun onSafetyTap(field: String) {
+        val current = safetyLimits ?: return
+        val now = System.currentTimeMillis()
+        when (val result = safetyConfirmation.tap(field, current, now, CriticalActionGate.isAvailable(lastKnownStateCache))) {
+            is SafetyTapResult.CompanionMissing -> safetyNote = getString(R.string.companion_required)
+            is SafetyTapResult.FirstTap -> {
+                safetyArmed = result.field
+                safetyNote = getString(R.string.safety_tap_again, (result.windowMs / 1000L).toInt())
+                hapticAlertPlayer.play(AlertSeverity.INFO)
+            }
+            is SafetyTapResult.TooFast -> Unit
+            is SafetyTapResult.Confirmed -> {
+                safetyArmed = null
+                safetyNote = getString(R.string.safety_sent)
+                relayTransport.sendSafetyLimitsChange(result.change) { sent ->
+                    if (sent.isFailure) runOnUiThread {
+                        safetyNote = getString(R.string.safety_not_sent)
+                        hapticAlertPlayer.play(AlertSeverity.WARNING)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun refreshSafetyLimits() {
+        safetyConfirmation.clear()
+        safetyArmed = null
+        safetyNote = getString(R.string.safety_loading)
+        relayTransport.requestSafetyLimits { result ->
+            if (result.isFailure) runOnUiThread {
+                safetyNote = getString(R.string.status_phone_unavailable)
+                hapticAlertPlayer.play(AlertSeverity.WARNING)
+            }
+        }
     }
 
     /** The lines of a security status in the language of the watch: what lowers the protection, then the counts. */
@@ -407,6 +463,9 @@ class MainActivity : ComponentActivity() {
                 systemStatus = systemStatus,
                 systemStatusStale = systemStatusStale,
                 securityStatus = securityStatus,
+                safetyLimits = safetyLimits,
+                safetyArmed = safetyArmed,
+                safetyNote = safetyNote,
                 canOtaLine = canOtaLine,
                 stopRestoredLine = stopRestoredLine,
                 releaseNoticeLine = releaseNoticeLine,
@@ -424,6 +483,8 @@ class MainActivity : ComponentActivity() {
                 onStartVoiceRecognition = ::startVoiceRecognition,
                 onRefreshSystemStatus = ::refreshSystemStatus,
                 onRefreshServerSecurity = ::refreshServerSecurity,
+                onRefreshSafetyLimits = ::refreshSafetyLimits,
+                onSafetyTap = ::onSafetyTap,
                 onTestHaptic = { hapticAlertPlayer.play(AlertSeverity.INFO) },
             )
         }
@@ -555,6 +616,9 @@ fun HydraWatchApp(
     systemStatus: String? = null,
     systemStatusStale: Boolean = false,
     securityStatus: String? = null,
+    safetyLimits: SyncMessage.SafetyLimitsStatus? = null,
+    safetyArmed: String? = null,
+    safetyNote: String? = null,
     canOtaLine: String? = null,
     stopRestoredLine: String? = null,
     releaseNoticeLine: String? = null,
@@ -572,6 +636,8 @@ fun HydraWatchApp(
     onStartVoiceRecognition: () -> Unit = {},
     onRefreshSystemStatus: () -> Unit = {},
     onRefreshServerSecurity: () -> Unit = {},
+    onRefreshSafetyLimits: () -> Unit = {},
+    onSafetyTap: (String) -> Unit = {},
     onTestHaptic: () -> Unit = {},
 ) {
     MaterialTheme {
@@ -582,6 +648,24 @@ fun HydraWatchApp(
         Scaffold(
             timeText = { TimeText() }
         ) {
+            // the four limits as lines of text (the language of the watch is resolved here, not inside the list)
+            val on = stringResource(R.string.safety_on)
+            val off = stringResource(R.string.safety_off)
+            val presetText = stringResource(
+                when (safetyLimits?.motionMaxPreset) {
+                    "medium" -> R.string.safety_preset_medium
+                    "fast" -> R.string.safety_preset_fast
+                    else -> R.string.safety_preset_slow
+                },
+            )
+            val safetyRows: List<Pair<String, String>> = safetyLimits?.let { limits ->
+                listOf(
+                    "armRequired" to stringResource(R.string.safety_field_arm, if (limits.armRequired) on else off),
+                    "requireControllerId" to stringResource(R.string.safety_field_controller, if (limits.requireControllerId) on else off),
+                    "motionEnabled" to stringResource(R.string.safety_field_motion, if (limits.motionEnabled) on else off),
+                    "motionMaxPreset" to stringResource(R.string.safety_field_preset, presetText),
+                )
+            } ?: emptyList()
             ScalingLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -679,6 +763,29 @@ fun HydraWatchApp(
                 item {
                     Button(onClick = onRefreshServerSecurity) {
                         Text(text = stringResource(R.string.security_refresh))
+                    }
+                }
+                item {
+                    Button(onClick = onRefreshSafetyLimits) {
+                        Text(text = stringResource(R.string.safety_refresh))
+                    }
+                }
+                if (safetyLimits != null) {
+                    // The four limits: two deliberate taps change one; the phone refuses (and says so) a change that would lower a protection.
+                    safetyRows.forEach { (field, label) ->
+                        item {
+                            Button(onClick = { onSafetyTap(field) }) {
+                                Text(text = if (safetyArmed == field) stringResource(R.string.safety_second_tap, label) else label)
+                            }
+                        }
+                    }
+                    item {
+                        Text(text = stringResource(R.string.safety_numbers_phone, safetyLimits.auditSeconds), style = MaterialTheme.typography.caption2, textAlign = TextAlign.Center)
+                    }
+                }
+                safetyNote?.let { note ->
+                    item {
+                        Text(text = note, style = MaterialTheme.typography.caption2, textAlign = TextAlign.Center)
                     }
                 }
                 voiceStatus?.let { status ->

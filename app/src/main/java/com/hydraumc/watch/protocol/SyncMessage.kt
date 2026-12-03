@@ -31,6 +31,14 @@ private val releaseVersionPattern = Regex("^[0-9]{1,4}(\\.[0-9]{1,4}){1,3}$")
 private val confirmationTokenPattern = Regex("^[A-Za-z0-9._~+/=-]{16,1024}$")
 private val switchIdPattern = Regex("^[A-Za-z]{1,24}\\.[A-Za-z]{1,32}$")
 
+/** The presets of the motion request of version 2.0, from the slowest to the fastest. */
+val SAFETY_PRESETS = listOf("slow", "medium", "fast")
+/** The four safety limits the watch can read and change (the phone applies a change only when it does not lower a protection). */
+val SAFETY_FIELDS = listOf("armRequired", "requireControllerId", "motionEnabled", "motionMaxPreset")
+/** What became of a change: done, left to the phone because it would lower a protection, or not accepted. */
+val SAFETY_OUTCOMES = listOf("applied", "needs_phone", "refused")
+private const val MAX_AUDIT_SECONDS = 3600
+
 /**
  * No message of this protocol comes near this size; refusing a longer one before
  * it is parsed keeps a deeply nested or huge document from exhausting the stack.
@@ -230,6 +238,36 @@ sealed class SyncMessage {
         val confirmationToken: String,
     ) : SyncMessage()
 
+    /**
+     * Phone -> watch: four safety limits of the server as it holds them (whether the jog must be armed, whether a reservation must name its
+     * controller, whether the motion request of version 2.0 is on and the highest preset it allows) and, after a change of the watch, what
+     * became of it in [outcome]: `applied`, `needs_phone` (the change would lower a protection, so it is made in the app) or `refused`.
+     */
+    @Serializable
+    @SerialName("safety_limits_status")
+    data class SafetyLimitsStatus(
+        val protocolVersion: Int,
+        val armRequired: Boolean,
+        val requireControllerId: Boolean,
+        val motionEnabled: Boolean,
+        val motionMaxPreset: String,
+        val auditSeconds: Int,
+        val outcome: String? = null,
+    ) : SyncMessage()
+
+    /**
+     * Watch -> phone: one of the four limits set to a value, after two deliberate taps on the watch. [field] is one of [SAFETY_FIELDS]; [value] is
+     * `true` or `false`, or a preset for `motionMaxPreset`. The phone applies it only when it does not lower a protection.
+     */
+    @Serializable
+    @SerialName("safety_limits_change")
+    data class SafetyLimitsChange(
+        val protocolVersion: Int,
+        val requestId: String,
+        val field: String,
+        val value: String,
+    ) : SyncMessage()
+
     /** Watch -> server: the dedicated emergency button was pressed. */
     @Serializable
     @SerialName("estop_command")
@@ -286,6 +324,8 @@ fun parseSyncMessage(raw: String): SyncMessage {
             "canota_progress_status",
             "stop_restored_status",
             "release_notice",
+            "safety_limits_status",
+            "safety_limits_change",
             "estop_command",
             "alert",
             "presence_heartbeat",
@@ -380,6 +420,35 @@ private fun validateProtocolMessage(message: SyncMessage) {
             }
             if (listOf(message.lockedSwitches, message.activeClients, message.failedLogins).any { it !in 0..MAX_SECURITY_COUNT }) {
                 throw SyncMessageParseException("security status counts must be from 0 to $MAX_SECURITY_COUNT")
+            }
+        }
+        is SyncMessage.SafetyLimitsStatus -> {
+            if (message.protocolVersion != CURRENT_PROTOCOL_VERSION) {
+                throw SyncMessageParseException("unsupported safety limits protocol version ${message.protocolVersion}")
+            }
+            if (message.motionMaxPreset !in SAFETY_PRESETS) {
+                throw SyncMessageParseException("safety limits have a preset this watch does not know")
+            }
+            if (message.auditSeconds !in 0..MAX_AUDIT_SECONDS) {
+                throw SyncMessageParseException("safety limits audit seconds must be from 0 to $MAX_AUDIT_SECONDS")
+            }
+            if (message.outcome != null && message.outcome !in SAFETY_OUTCOMES) {
+                throw SyncMessageParseException("safety limits have an outcome this watch does not know")
+            }
+        }
+        is SyncMessage.SafetyLimitsChange -> {
+            if (message.protocolVersion != CURRENT_PROTOCOL_VERSION) {
+                throw SyncMessageParseException("unsupported safety limits protocol version ${message.protocolVersion}")
+            }
+            if (!requestIdPattern.matches(message.requestId)) {
+                throw SyncMessageParseException("invalid safety limits change request ID")
+            }
+            if (message.field !in SAFETY_FIELDS) {
+                throw SyncMessageParseException("a safety limit the watch cannot change")
+            }
+            val allowed = if (message.field == "motionMaxPreset") SAFETY_PRESETS else listOf("true", "false")
+            if (message.value !in allowed) {
+                throw SyncMessageParseException("a value that does not belong to the safety limit")
             }
         }
         is SyncMessage.CanOtaProgressStatus -> {
