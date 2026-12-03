@@ -172,4 +172,23 @@
     <string name="common_select_a_robot">Selecione um robô</string>
     <string name="stop_restored_line">Servidor parado após um reinício: um administrador tem de o libertar</string>
     <string name="release_notice_line">Nova versão disponível: %1$s</string>
+    <string name="safety_refresh">Limites de segurança</string>
+    <string name="safety_loading">A pedir os limites de segurança…</string>
+    <string name="safety_on">sim</string>
+    <string name="safety_off">não</string>
+    <string name="safety_field_arm">Armar o jog antes: %1$s</string>
+    <string name="safety_field_controller">Controlador obrigatório: %1$s</string>
+    <string name="safety_field_motion">Pedido de movimento 2.0: %1$s</string>
+    <string name="safety_field_preset">Predefinição máxima: %1$s</string>
+    <string name="safety_preset_slow">lento</string>
+    <string name="safety_preset_medium">médio</string>
+    <string name="safety_preset_fast">rápido</string>
+    <string name="safety_second_tap">Toque de novo: %1$s</string>
+    <string name="safety_tap_again">Toque na mesma linha de novo em %1$d s para alterar.</string>
+    <string name="safety_sent">Enviado para o telemóvel…</string>
+    <string name="safety_not_sent">Não enviado: o telemóvel não respondeu.</string>
+    <string name="safety_outcome_applied">Feito: o servidor aceitou.</string>
+    <string name="safety_outcome_needs_phone">Isto baixa uma proteção: faça-o na aplicação do telemóvel.</string>
+    <string name="safety_outcome_refused">O servidor não aceitou.</string>
+    <string name="safety_numbers_phone">Registo a cada %1$d s. Os números alteram-se no telemóvel.</string>
 </resources>

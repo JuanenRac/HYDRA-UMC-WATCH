@@ -35,6 +35,16 @@ Path of the Data Layer: `/hydra-umc/server-security/v1`. Phone to watch, JSON wi
 A message longer than 8 KiB, or that breaks any rule above, is dropped. It is accepted only on its own path, and the paths of the assistant and of the
 status do not accept it. The watch shows it as lines of text in its own language (it neither speaks nor vibrates: it is a glance, not an alert).
 
+## Four safety limits, changed from the wrist only in the safe direction
+
+Besides the read-only status above, the watch can ask for four safety limits of the server (`/hydra-umc/safety-limits-request/v1`) and the phone answers on
+`/hydra-umc/safety-limits/v1` with a `safety_limits_status`: whether the jog must be armed, whether a reservation must name its controller, whether the motion
+request of version 2.0 is on and the highest preset it allows (and, read only, the audit interval). Each line is a button: the first tap arms it, a second tap on
+the same line (not sooner than half a second, not later than six seconds) sends a `safety_limits_change` on `/hydra-umc/safety-limits-change/v1`, once and never
+retried. The phone applies it only when it does not lower a protection; a change that would lower one is answered with `needs_phone` and is made in the phone app,
+which asks for a typed word and the unlock of the phone. The numbers (size of a jog, bed, ceilings of the tool speed) are changed on the phone. The vectors are in
+`watch_relay_contract.json`; not tried with a real watch and phone.
+
 ## What is still open
 
 The vectors of this message are in `watch_relay_contract.json`, which this repository and HYDRA-UMC-ANDROID-CONTROL keep identical; each runs them against its own

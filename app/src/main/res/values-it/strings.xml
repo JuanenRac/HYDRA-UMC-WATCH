@@ -172,4 +172,23 @@
     <string name="common_select_a_robot">Seleziona un robot</string>
     <string name="stop_restored_line">Server fermato dopo un riavvio: un amministratore deve rilasciarlo</string>
     <string name="release_notice_line">Nuova versione disponibile: %1$s</string>
+    <string name="safety_refresh">Limiti di sicurezza</string>
+    <string name="safety_loading">Richiesta dei limiti di sicurezza…</string>
+    <string name="safety_on">sì</string>
+    <string name="safety_off">no</string>
+    <string name="safety_field_arm">Jog armato prima: %1$s</string>
+    <string name="safety_field_controller">Controller richiesto: %1$s</string>
+    <string name="safety_field_motion">Richiesta di movimento 2.0: %1$s</string>
+    <string name="safety_field_preset">Preset massimo: %1$s</string>
+    <string name="safety_preset_slow">lento</string>
+    <string name="safety_preset_medium">medio</string>
+    <string name="safety_preset_fast">veloce</string>
+    <string name="safety_second_tap">Tocca ancora: %1$s</string>
+    <string name="safety_tap_again">Tocca di nuovo la stessa riga entro %1$d s per cambiare.</string>
+    <string name="safety_sent">Inviato al telefono…</string>
+    <string name="safety_not_sent">Non inviato: il telefono non ha risposto.</string>
+    <string name="safety_outcome_applied">Fatto: il server l\'ha preso.</string>
+    <string name="safety_outcome_needs_phone">Questo abbassa una protezione: fallo nell\'app del telefono.</string>
+    <string name="safety_outcome_refused">Il server non l\'ha accettato.</string>
+    <string name="safety_numbers_phone">Registro ogni %1$d s. I numeri si cambiano sul telefono.</string>
 </resources>
