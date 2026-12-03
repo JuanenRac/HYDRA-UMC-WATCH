@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.7] - The update to the new version installs again
+
+- The update from 0.3.5 now installs: the version code was not raised in 0.3.6, so Android refused it as not newer than the installed app. This version raises it.
+
 ## [0.3.6] - The Gradle libraries are updated
 
 - The Gradle libraries are updated (Compose BOM 2026.11, AGP 9.5.3, Gradle 9.9.2), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 35.
