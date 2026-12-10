@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.3.8] - Hardening and fixes
 
 - **The watch shows four safety limits of the server and can change them in the safe direction:** a new button asks the phone for whether the jog must be armed, whether a reservation must name its controller, whether the motion request of version 2.0 is on and the highest preset it allows. Each line changes with two deliberate taps; the phone applies the change only when it does not lower a protection and otherwise answers that it has to be done in the phone app, where it asks for a typed word and the unlock of the phone. The message and its vectors are in the shared relay contract; eight languages and unit tests. Not tried with a real watch and phone.
 
