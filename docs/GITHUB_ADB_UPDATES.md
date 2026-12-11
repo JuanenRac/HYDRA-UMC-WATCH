@@ -90,3 +90,24 @@ own test hardware, copy `keystore.properties.example` to the ignored
 `keystore.properties`, configure a protected backed-up release keystore and
 use the same values in `HYDRA-UMC-ANDROID-CONTROL`. All future updates must
 preserve that signing certificate.
+
+## From the HYDRA-UMC server, through the phone
+
+An installation without GitHub updates the watch from the server of the cell. The
+watch has no session with it, so the phone app carries the file:
+
+1. The server holds the signed APK of the watch (uploaded in STUDIO or brought by
+   an update bundle) and has `appUpdates.enabled`.
+2. When the phone app connects, it tells the watch which version the server holds.
+   The watch shows **Update to x** only when that `versionCode` is higher than its
+   own.
+3. Pressing it asks the phone, which downloads the APK, checks it and writes it to
+   the watch through a channel of the Data Layer.
+4. The watch accepts it only when the length and SHA-256 are the announced ones,
+   the package and the signing certificate are those of the installed app and the
+   `versionCode` is higher. **Install x** then hands it to the package installer,
+   which asks the person.
+
+The messages are in `docs/watch_relay_contract.json`, section `appUpdate`. This
+path has not been tried on a real watch: whether the Wear OS image of a given
+watch lets an app ask for an installation has to be checked on it.

@@ -191,4 +191,8 @@
     <string name="safety_outcome_needs_phone">Isto baixa uma proteção: faça-o na aplicação do telemóvel.</string>
     <string name="safety_outcome_refused">O servidor não aceitou.</string>
     <string name="safety_numbers_phone">Registo a cada %1$d s. Os números alteram-se no telemóvel.</string>
+    <string name="app_update_get">Atualizar para %1$s</string>
+    <string name="app_update_install">Instalar %1$s</string>
+    <string name="app_update_receiving">A receber %1$s do telemóvel...</string>
+    <string name="app_update_failed">A atualização não chegou ou não foi possível instalá-la. Tente novamente com o telemóvel por perto.</string>
 </resources>

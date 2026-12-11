@@ -17,6 +17,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Bundle
+import com.hydraumc.watch.update.ACTION_APP_UPDATE_CHANGED
+import com.hydraumc.watch.update.AppUpdateAndroid
+import com.hydraumc.watch.update.AppUpdateStage
+import com.hydraumc.watch.update.AppUpdateStatus
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
@@ -98,6 +102,13 @@ class MainActivity : ComponentActivity() {
     private var stopRestoredLine by mutableStateOf<String?>(null)
     /** The line of a new release the phone told about (only while updates.notice_enabled is on); read only, it never downloads or installs. */
     private var releaseNoticeLine by mutableStateOf<String?>(null)
+    /** The update of this app that comes through the phone, or null. */
+    private var appUpdate by mutableStateOf<AppUpdateStatus?>(null)
+    private val appUpdateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            appUpdate = AppUpdateAndroid.store(applicationContext).load()
+        }
+    }
     private var companionAvailable by mutableStateOf(false)
     // Low-power screen of the watch (the wrist is down): only the last state is drawn, in a quiet way.
     private var ambient by mutableStateOf(false)
@@ -443,6 +454,8 @@ class MainActivity : ComponentActivity() {
         askForNotificationsOnce()
         restoreLastKnownState()
         restoreReleaseNotice()
+        appUpdate = AppUpdateAndroid.store(applicationContext).load()
+        ContextCompat.registerReceiver(this, appUpdateReceiver, IntentFilter(ACTION_APP_UPDATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
         // From here on the screen receives the broadcasts itself; what arrived while it did not exist is shown now.
         RelayInboxHolder.inbox.screenAttached = true
         ContextCompat.registerReceiver(
@@ -469,6 +482,8 @@ class MainActivity : ComponentActivity() {
                 canOtaLine = canOtaLine,
                 stopRestoredLine = stopRestoredLine,
                 releaseNoticeLine = releaseNoticeLine,
+                appUpdate = appUpdate,
+                onAppUpdateTap = ::onAppUpdateTap,
                 companionAvailable = companionAvailable,
                 ambient = ambient,
                 alertText = alertText,
@@ -487,6 +502,22 @@ class MainActivity : ComponentActivity() {
                 onSafetyTap = ::onSafetyTap,
                 onTestHaptic = { hapticAlertPlayer.play(AlertSeverity.INFO) },
             )
+        }
+    }
+
+    /** The one button of the update: asks the phone for the app, or installs the one already received and verified. Nothing happens without this press. */
+    private fun onAppUpdateTap() {
+        val store = AppUpdateAndroid.store(applicationContext)
+        val status = store.load() ?: return
+        when (status.stage) {
+            AppUpdateStage.OFFERED, AppUpdateStage.FAILED -> {
+                appUpdate = store.move(AppUpdateStage.WAITING)
+                relayTransport.requestAppUpdate(status.offer.versionCode) { result ->
+                    if (result.isFailure) runOnUiThread { appUpdate = store.move(AppUpdateStage.FAILED) }
+                }
+            }
+            AppUpdateStage.READY -> if (!AppUpdateAndroid.install(applicationContext)) appUpdate = store.move(AppUpdateStage.FAILED)
+            AppUpdateStage.WAITING -> Unit
         }
     }
 
@@ -591,6 +622,7 @@ class MainActivity : ComponentActivity() {
         twoStep.clear()
         RelayInboxHolder.inbox.screenAttached = false
         unregisterReceiver(relayReceiver)
+        unregisterReceiver(appUpdateReceiver)
         staleCheckHandler.removeCallbacks(staleCheckRunnable)
         // a deferred retry (sendVoiceTurn/requestSystemStatus
         // scheduled itself again on a delay) would keep firing after
@@ -622,6 +654,8 @@ fun HydraWatchApp(
     canOtaLine: String? = null,
     stopRestoredLine: String? = null,
     releaseNoticeLine: String? = null,
+    appUpdate: AppUpdateStatus? = null,
+    onAppUpdateTap: () -> Unit = {},
     companionAvailable: Boolean = true,
     ambient: Boolean = false,
     alertText: String? = null,
@@ -730,6 +764,23 @@ fun HydraWatchApp(
                     item {
                         // A newer release the phone found: read only
                         Text(text = text, style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center)
+                    }
+                }
+                appUpdate?.let { update ->
+                    item {
+                        // A newer version the server of the cell holds: asked for, received and installed only with this button
+                        if (update.stage == AppUpdateStage.WAITING) {
+                            Text(text = stringResource(R.string.app_update_receiving, update.offer.versionName), style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center)
+                        } else {
+                            Button(onClick = onAppUpdateTap) {
+                                Text(text = stringResource(if (update.stage == AppUpdateStage.READY) R.string.app_update_install else R.string.app_update_get, update.offer.versionName), textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                    if (update.stage == AppUpdateStage.FAILED) {
+                        item {
+                            Text(text = stringResource(R.string.app_update_failed), style = MaterialTheme.typography.caption2, textAlign = TextAlign.Center)
+                        }
                     }
                 }
                 securityStatus?.let { text ->

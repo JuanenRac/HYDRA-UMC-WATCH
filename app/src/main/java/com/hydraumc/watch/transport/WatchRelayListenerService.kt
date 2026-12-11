@@ -6,7 +6,10 @@
 package com.hydraumc.watch.transport
 
 import android.content.Intent
+import com.google.android.gms.tasks.Tasks
+import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.MessageEvent
+import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import com.hydraumc.watch.WatchConfig
 import com.hydraumc.watch.complication.RobotsComplicationService
@@ -14,12 +17,40 @@ import com.hydraumc.watch.tile.RobotsTileService
 import com.hydraumc.watch.haptics.HapticAlertPlayer
 import com.hydraumc.watch.protocol.SyncMessage
 import com.hydraumc.watch.protocol.parseSyncMessage
+import com.hydraumc.watch.update.AppUpdateAndroid
+import com.hydraumc.watch.update.AppUpdateCodec
+import com.hydraumc.watch.update.AppUpdatePaths
+import com.hydraumc.watch.update.AppUpdateStage
+import java.util.concurrent.TimeUnit
 
 const val ACTION_WATCH_RELAY_MESSAGE = "com.hydraumc.watch.RELAY_MESSAGE"
 const val EXTRA_WATCH_RELAY_MESSAGE = "message"
 
 class WatchRelayListenerService : WearableListenerService() {
+    /** The phone writes the app the person asked for into a channel; reading it takes a while, so it is done away from the thread that receives the alerts. */
+    override fun onChannelOpened(channel: ChannelClient.Channel) {
+        if (channel.path != AppUpdatePaths.APK) return
+        val context = applicationContext
+        Thread {
+            val channels = Wearable.getChannelClient(context)
+            runCatching { Tasks.await(channels.getInputStream(channel), 30, TimeUnit.SECONDS).use { AppUpdateAndroid.receive(context, it) } }
+            channels.close(channel)
+        }.start()
+    }
+
+    /** The version the server holds, or why the phone could not send it. Returns whether the message was one of the update. */
+    private fun handleAppUpdate(event: MessageEvent): Boolean {
+        when (event.path) {
+            AppUpdatePaths.OFFER -> AppUpdateCodec.offer(event.data)?.let { AppUpdateAndroid.store(this).offered(it) }
+            AppUpdatePaths.FAILED -> if (AppUpdateCodec.failure(event.data) != null) AppUpdateAndroid.store(this).move(AppUpdateStage.FAILED)
+            else -> return false
+        }
+        AppUpdateAndroid.changed(this)
+        return true
+    }
+
     override fun onMessageReceived(event: MessageEvent) {
+        if (handleAppUpdate(event)) return
         // Real routing decision (path filter -> parse -> message-type
         // filter) lives in WatchRelayRouting.decide() - pure, unit-tested
         // on a plain JVM - this class is now only the thin, untestable-

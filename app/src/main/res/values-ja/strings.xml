@@ -191,4 +191,8 @@
     <string name="safety_outcome_needs_phone">保護が下がるため、電話のアプリで行ってください。</string>
     <string name="safety_outcome_refused">サーバーが受け付けませんでした。</string>
     <string name="safety_numbers_phone">記録間隔 %1$d 秒。数値は電話で変更します。</string>
+    <string name="app_update_get">%1$s に更新</string>
+    <string name="app_update_install">%1$s をインストール</string>
+    <string name="app_update_receiving">スマートフォンから %1$s を受信中...</string>
+    <string name="app_update_failed">更新が届かないか、インストールできませんでした。スマートフォンを近くに置いて再試行してください。</string>
 </resources>

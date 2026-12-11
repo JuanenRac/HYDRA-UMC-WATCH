@@ -191,4 +191,8 @@
     <string name="safety_outcome_needs_phone">Cela abaisse une protection : faites-le dans l\'application du téléphone.</string>
     <string name="safety_outcome_refused">Le serveur ne l\'a pas accepté.</string>
     <string name="safety_numbers_phone">Journal toutes les %1$d s. Les nombres se changent sur le téléphone.</string>
+    <string name="app_update_get">Mettre à jour vers %1$s</string>
+    <string name="app_update_install">Installer %1$s</string>
+    <string name="app_update_receiving">Réception de %1$s depuis le téléphone...</string>
+    <string name="app_update_failed">La mise à jour n’est pas arrivée ou n’a pas pu être installée. Réessayez avec le téléphone à proximité.</string>
 </resources>

@@ -191,4 +191,8 @@
     <string name="safety_outcome_needs_phone">Das senkt einen Schutz: Bitte in der Telefon-App ausführen.</string>
     <string name="safety_outcome_refused">Der Server hat es nicht angenommen.</string>
     <string name="safety_numbers_phone">Protokoll alle %1$d s. Zahlen ändert man am Telefon.</string>
+    <string name="app_update_get">Auf %1$s aktualisieren</string>
+    <string name="app_update_install">%1$s installieren</string>
+    <string name="app_update_receiving">%1$s wird vom Telefon empfangen...</string>
+    <string name="app_update_failed">Das Update kam nicht an oder ließ sich nicht installieren. Erneut versuchen, mit dem Telefon in der Nähe.</string>
 </resources>

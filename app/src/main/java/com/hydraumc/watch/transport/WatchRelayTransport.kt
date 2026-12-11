@@ -15,6 +15,8 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.Wearable
 import com.hydraumc.watch.protocol.SyncMessage
+import com.hydraumc.watch.update.AppUpdateCodec
+import com.hydraumc.watch.update.AppUpdatePaths
 import com.hydraumc.watch.protocol.toJson
 
 object WatchRelayPaths {
@@ -74,6 +76,11 @@ class WatchRelayTransport(
 
     fun sendVoiceTurn(turn: SyncMessage.VoiceTurn, onResult: (Result<Unit>) -> Unit) {
         sendWithRetry(WatchRelayPaths.VOICE_TURN, turn.toJson(), attempt = 1, onResult)
+    }
+
+    /** Asks the phone for the version of this app the server holds. Sent once: the person presses again if nothing comes. */
+    fun requestAppUpdate(versionCode: Long, onResult: (Result<Unit>) -> Unit) {
+        send(AppUpdatePaths.REQUEST, AppUpdateCodec.request(versionCode), onResult)
     }
 
     fun requestSystemStatus(onResult: (Result<Unit>) -> Unit) {

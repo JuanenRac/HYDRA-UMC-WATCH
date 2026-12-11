@@ -191,4 +191,8 @@
     <string name="safety_outcome_needs_phone">This lowers a protection: do it in the phone app.</string>
     <string name="safety_outcome_refused">The server did not accept it.</string>
     <string name="safety_numbers_phone">Audit every %1$d s. Numbers are changed on the phone.</string>
+    <string name="app_update_get">Update to %1$s</string>
+    <string name="app_update_install">Install %1$s</string>
+    <string name="app_update_receiving">Receiving %1$s from the phone...</string>
+    <string name="app_update_failed">The update did not arrive or could not be installed. Try again with the phone nearby.</string>
 </resources>

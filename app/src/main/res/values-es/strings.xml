@@ -191,4 +191,8 @@
     <string name="safety_outcome_needs_phone">Esto baja una protección: hazlo en la app del teléfono.</string>
     <string name="safety_outcome_refused">El servidor no lo aceptó.</string>
     <string name="safety_numbers_phone">Registro cada %1$d s. Los números se cambian en el teléfono.</string>
+    <string name="app_update_get">Actualizar a %1$s</string>
+    <string name="app_update_install">Instalar %1$s</string>
+    <string name="app_update_receiving">Recibiendo %1$s del teléfono...</string>
+    <string name="app_update_failed">La actualización no llegó o no se pudo instalar. Inténtalo otra vez con el teléfono cerca.</string>
 </resources>

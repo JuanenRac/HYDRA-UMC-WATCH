@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **The watch app can be updated from the server of the cell, through the phone, with no GitHub:** when the phone says the server holds a newer version, the watch shows a button; pressing it brings the app over from the phone, and it is installed only when you press again and Android confirms. The file is accepted only when it matches the announced SHA-256, is this app, is signed with the same certificate as the installed one and has a higher version code. It needs the new phone app and a server with `appUpdates.enabled`. Not tried on a real watch.
+
 ## [0.3.8] - Hardening and fixes
 
 - **The watch shows four safety limits of the server and can change them in the safe direction:** a new button asks the phone for whether the jog must be armed, whether a reservation must name its controller, whether the motion request of version 2.0 is on and the highest preset it allows. Each line changes with two deliberate taps; the phone applies the change only when it does not lower a protection and otherwise answers that it has to be done in the phone app, where it asks for a typed word and the unlock of the phone. The message and its vectors are in the shared relay contract; eight languages and unit tests. Not tried with a real watch and phone.

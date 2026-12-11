@@ -191,4 +191,8 @@
     <string name="safety_outcome_needs_phone">这会降低一项保护：请在手机应用中操作。</string>
     <string name="safety_outcome_refused">服务器未接受。</string>
     <string name="safety_numbers_phone">每 %1$d 秒记录一次。数值请在手机上更改。</string>
+    <string name="app_update_get">更新到 %1$s</string>
+    <string name="app_update_install">安装 %1$s</string>
+    <string name="app_update_receiving">正在从手机接收 %1$s...</string>
+    <string name="app_update_failed">更新未送达或无法安装。请将手机放在附近后重试。</string>
 </resources>
