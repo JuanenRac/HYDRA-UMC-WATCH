@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 - **The watch app can be updated from the server of the cell, through the phone, with no GitHub:** when the phone says the server holds a newer version, the watch shows a button; pressing it brings the app over from the phone, and it is installed only when you press again and Android confirms. The file is accepted only when it matches the announced SHA-256, is this app, is signed with the same certificate as the installed one and has a higher version code. It needs the new phone app and a server with `appUpdates.enabled`. Not tried on a real watch.
 
 ## [0.3.8] - Hardening and fixes
