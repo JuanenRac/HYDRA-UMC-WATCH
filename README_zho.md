@@ -282,7 +282,7 @@ Data Layer 要求两端 APK 使用相同包名和签名证书。语音绝不能�
 
 **直接相关**
 - **[HYDRA-UMC-ANDROID-CONTROL](https://github.com/JuanenRac/HYDRA-UMC-ANDROID-CONTROL)** — 具有生物识别登录和配对 Wear OS 伴侣应用的原生 Android 控制应用 —— 本可穿戴设备配对的伴侣应用。
-- **[HYDRA-UMC-IOS-CONTROL](https://github.com/JuanenRac/HYDRA-UMC-IOS-CONTROL)** — 具有实时 WebSocket 同步的 iOS/iPadOS 控制应用(Flutter) —— 本可穿戴设备配对的伴侣应用。
+- **[HYDRA-UMC-IOS-CONTROL](https://github.com/JuanenRac/HYDRA-UMC-IOS-CONTROL)** — 具有实时 WebSocket 同步的 iOS/iPadOS 控制应用(SwiftUI) —— 本可穿戴设备配对的伴侣应用。
 - **[HYDRA-UMC-VOICE-UI](https://github.com/JuanenRac/HYDRA-UMC-VOICE-UI)** — 具备受限、需确认的 Watch 中继的真实语音前端(VAD + 意图解析) —— 发送本可穿戴设备以触觉提醒形式呈现的 voice_turn 消息。
 
 **生态系统中的其他项目**
