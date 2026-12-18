@@ -53,6 +53,8 @@ class InstalledWatchAppInstrumentedTest {
             "android.permission.POST_NOTIFICATIONS",
             "android.permission.FOREGROUND_SERVICE",
             "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+            // hands a verified update of the app to the package installer, which asks the person
+            "android.permission.REQUEST_INSTALL_PACKAGES",
         )
         val extra = requested().filterNot { it in allowed || it.startsWith("${context.packageName}.") }
         assertTrue("permissions that are not in the list of the watch app: $extra", extra.isEmpty())
