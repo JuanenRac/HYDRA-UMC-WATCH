@@ -20,6 +20,7 @@ fun securitySwitchStringRes(id: String): Int? = when (id) {
     "logging.redactSecrets" -> R.string.security_sw_logging_redaction
     "camera.credentialsViaEnv" -> R.string.security_sw_camera_credentials
     "install.newInstallTls" -> R.string.security_sw_install_tls
+    "updateManifest.flashEnabled" -> R.string.security_sw_manifest_flash
     else -> null
 }
 

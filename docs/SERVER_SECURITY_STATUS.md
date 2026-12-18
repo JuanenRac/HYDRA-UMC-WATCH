@@ -27,7 +27,7 @@ Path of the Data Layer: `/hydra-umc/server-security/v1`. Phone to watch, JSON wi
 | Field | Meaning |
 |---|---|
 | `protocolVersion` | `1`. Any other value is refused. |
-| `loweredSwitches` | The `section.key` ids of the options that are on their value that lowers the protection of the server (`health.open`, `connections.recordAddress`, `camera.open`, `websocket.allowQueryToken`, `logging.redactSecrets`, `camera.credentialsViaEnv`, `install.newInstallTls`). At most 16, no repeats, each `letters.letters`. An id this build does not know is shown as it is. Empty: every option is protected. |
+| `loweredSwitches` | The `section.key` ids of the options that are on their value that lowers the protection of the server (`health.open`, `connections.recordAddress`, `camera.open`, `websocket.allowQueryToken`, `logging.redactSecrets`, `camera.credentialsViaEnv`, `install.newInstallTls`, `updateManifest.flashEnabled`: the flash with a signed update manifest, shown only; the watch never turns it on or off). At most 16, no repeats, each `letters.letters`. An id this build does not know is shown as it is. Empty: every option is protected. |
 | `lockedSwitches` | How many options the environment of the server fixes (0 to 100000). |
 | `activeClients` | Clients with an active session in the history of connections (0 to 100000). |
 | `failedLogins` | Failed sign-ins in the history (0 to 100000). |

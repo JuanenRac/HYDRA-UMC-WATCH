@@ -48,10 +48,15 @@ class ServerSecurityStatusTest {
     fun `one switch that lowers the protection makes it attention`() {
         val parsed = SyncMessage.ServerSecurityStatus(protocolVersion = 1, loweredSwitches = listOf("logging.redactSecrets"))
         assertEquals(WatchStatusLevel.ATTENTION, securityLevel(parsed))
+        // The flash with a signed update manifest is shown only: it round-trips, is attention, and the watch has no message to change it.
+        val flash = parseSyncMessage("""{"type":"server_security_status","protocolVersion":1,"loweredSwitches":["updateManifest.flashEnabled"]}""") as SyncMessage.ServerSecurityStatus
+        assertEquals(listOf("updateManifest.flashEnabled"), flash.loweredSwitches)
+        assertEquals(WatchStatusLevel.ATTENTION, securityLevel(flash))
+        assertEquals(flash, parseSyncMessage(flash.toJson()))
     }
 
     @Test
-    fun `an unknown version, a bad id, a repeated id, too many ids and counts out of range are refused`() {
+    fun `an unknown version,a bad id, a repeated id, too many ids and counts out of range are refused`() {
         refused("""{"type":"server_security_status","protocolVersion":2}""")
         refused("""{"type":"server_security_status","protocolVersion":1,"loweredSwitches":["not a switch"]}""")
         refused("""{"type":"server_security_status","protocolVersion":1,"loweredSwitches":["health"]}""")
@@ -78,7 +83,7 @@ class ServerSecurityStatusTest {
     fun `every switch the server can report as lowered has a sentence in every language`() {
         val ids = listOf(
             "health.open", "connections.recordAddress", "camera.open", "websocket.allowQueryToken", "logging.redactSecrets",
-            "camera.credentialsViaEnv", "install.newInstallTls",
+            "camera.credentialsViaEnv", "install.newInstallTls", "updateManifest.flashEnabled",
         )
         ids.forEach { assertNotNull(it, securitySwitchStringRes(it)) }
         assertEquals(ids.size, ids.map { securitySwitchStringRes(it) }.toSet().size)
