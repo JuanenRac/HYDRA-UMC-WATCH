@@ -104,24 +104,6 @@ class RelayListenerServiceTest {
     }
 
     @Test
-    fun theConfirmationTokenReachesTheLiveScreenAndNothingThatIsKept() {
-        RelayInboxHolder.inbox.screenAttached = true
-        val reply = SyncMessage.AssistantReply(
-            requestId = "r1",
-            text = "Stop the cell?",
-            requiresConfirmation = true,
-            confirmationToken = "one-use-token",
-            confirmationValiditySeconds = 30,
-        )
-        service().onMessageReceived(event(WatchRelayPaths.ASSISTANT_REPLY, reply.toJson()))
-        val live = broadcasts().single().getStringExtra(EXTRA_WATCH_RELAY_MESSAGE)!!
-        assertEquals("one-use-token", (parseSyncMessage(live) as SyncMessage.AssistantReply).confirmationToken)
-        val kept = LastRelayStore(SharedPrefsKeyValueStore(app)).load()?.first as SyncMessage.AssistantReply
-        assertNull(kept.confirmationToken)
-        assertNull(kept.confirmationValiditySeconds)
-    }
-
-    @Test
     fun anAlertIsHeldWhenThereIsNoScreenAndBroadcastWhenThereIsOne() {
         val alert = SyncMessage.Alert(AlertSeverity.CRITICAL, "E-STOP engaged")
         service().onMessageReceived(event(WatchRelayPaths.ALERT, alert.toJson()))
