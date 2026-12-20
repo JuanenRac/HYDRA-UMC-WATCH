@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Test the relay listener service on the JVM.
+- Test the release feed JSON and the watch-face complication.
+
 ### Changed
 
 - The name and e-mail of the author are now in the file headers.
