@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The name and e-mail of the author are now in the file headers.
+
 - **The security status can show that the flash with a signed update manifest is allowed:** the sentence for `updateManifest.flashEnabled` (the option the server and the phone app now have, off by default) is in the status card in the eight languages, so a phone that lists it as lowered is shown as a line instead of a bare id. It stays read only: the watch can only show it, never turn it on or off. Tests cover the id, the attention level, the round trip and the sentence in every language. Whether the phone sends the id is open: its status builder does not list it yet.
 - **The instrumented permission test knows the update permission:** the list of permissions the watch app may ask for now includes the one used to hand a verified update to the system installer, so the emulator tests pass again.
 - **The shared project tool is refreshed:** `doctor` counts a CHANGELOG note written right under the version heading, and the ecosystem release check reports a clear problem when `repositories` is not a list.
