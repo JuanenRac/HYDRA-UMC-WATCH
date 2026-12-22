@@ -11,6 +11,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The lock of the shared tools records the current text of `tools/status_lights.py` and `tools/universal_readme_check.py`.
 - The name and e-mail of the author are now in the file headers.
 
 - **The security status can show that the flash with a signed update manifest is allowed:** the sentence for `updateManifest.flashEnabled` (the option the server and the phone app now have, off by default) is in the status card in the eight languages, so a phone that lists it as lowered is shown as a line instead of a bare id. It stays read only: the watch can only show it, never turn it on or off. Tests cover the id, the attention level, the round trip and the sentence in every language. Whether the phone sends the id is open: its status builder does not list it yet.
