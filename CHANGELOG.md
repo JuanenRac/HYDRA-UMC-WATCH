@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - Test the relay listener service on the JVM.
 - Test the release feed JSON and the watch-face complication.
+- Test the exact limits of the presence heartbeat interval, the alert policy and the complication summary: the 1 and 60 second bounds, the millisecond before and at each limit, a clock that goes back, a repeated start or stop, and every severity without the permission.
 
 ### Changed
 
