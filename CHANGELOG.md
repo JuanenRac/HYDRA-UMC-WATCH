@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.3.9] - Signed-manifest flash status and more watch tests
 
 ### Added
 
