@@ -158,6 +158,16 @@ update-from-github.bat    # Windows
 该消息结构参见
 [docs/COMPANION_VERSION_PROTOCOL.md](docs/COMPANION_VERSION_PROTOCOL.md)。
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="首屏" width="100%">
+</p>
+
+<p align="center"><em>应用在 Wear OS 模拟器上的首屏，尚未与服务器配对。</em></p>
+
 ## 🔒 安全与防护
 
 | 威胁 | 防御 | 位置 |
@@ -237,7 +247,7 @@ HYDRA-UMC-WATCH/
 ├── app/
 ├── gradle/
 ├── docs/                                 文档与安全协议
-├── images/                               媒体与图表
+├── images/                               README 横幅和截图
 ├── .github/                              CI 工作流和 Issue 模板
 ├── build.gradle.kts                      根 Gradle 构建
 ├── settings.gradle.kts                   模块接入

@@ -163,6 +163,16 @@ der Uhr installieren. Siehe
 [docs/COMPANION_VERSION_PROTOCOL.md](docs/COMPANION_VERSION_PROTOCOL.md)
 für diese Nachrichtenform.
 
+## 🖼️ Screenshots
+
+Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echte Anlage dahinter.
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Erster Bildschirm" width="100%">
+</p>
+
+<p align="center"><em>Der erste Bildschirm der App auf einem Wear-OS-Emulator, noch nicht mit einem Server gekoppelt.</em></p>
+
 ## 🔒 Sicherheit und Schutz
 
 | Bedrohung | Abwehr | Wo |
@@ -235,7 +245,7 @@ HYDRA-UMC-WATCH/
 ├── app/
 ├── gradle/
 ├── docs/                                 Dokumentation und Sicherheitsprotokolle
-├── images/                               Medien und Diagramme
+├── images/                               README-Banner und Screenshots
 ├── .github/                              CI-Workflow und Issue-Vorlagen
 ├── build.gradle.kts                      Gradle-Root-Build
 ├── settings.gradle.kts                   Modul-Verdrahtung

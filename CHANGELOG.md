@@ -12,6 +12,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- A picture of the first screen in the README, in the eight languages, from the Wear OS emulator.
 - Workflow `Release APK starts` (`.github/workflows/release-smoke.yml`, with `tools/release_smoke.sh`): builds the release APK, signs it with a throwaway key made in the run, starts it twice in an emulator and fails when the app closes. It runs on pull requests that change the app or its build, and by hand. No release key is in it.
 
 ## [0.3.9] - Signed-manifest flash status and more watch tests
