@@ -4,10 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The emulator check waits 75 seconds before it takes its screenshot, so the picture shows the first screen of the app and not the start-up of the system.
+
 - READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
 
 ### Added
 
+- A picture of the first screen in the README, in the eight languages, from the Wear OS emulator.
 - Workflow `Release APK starts` (`.github/workflows/release-smoke.yml`, with `tools/release_smoke.sh`): builds the release APK, signs it with a throwaway key made in the run, starts it twice in an emulator and fails when the app closes. It runs on pull requests that change the app or its build, and by hand. No release key is in it.
 
 ## [0.3.9] - Signed-manifest flash status and more watch tests

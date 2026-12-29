@@ -163,6 +163,16 @@ en el reloj por sí mismo. Ver
 [docs/COMPANION_VERSION_PROTOCOL.md](docs/COMPANION_VERSION_PROTOCOL.md)
 para esa forma de mensaje.
 
+## 🖼️ Capturas de pantalla
+
+Capturadas en un banco de pruebas con datos de ejemplo inventados y sin ninguna instalación real detrás.
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Primera pantalla" width="100%">
+</p>
+
+<p align="center"><em>La primera pantalla de la app en un emulador de Wear OS, todavía sin emparejar con un servidor.</em></p>
+
 ## 🔒 Seguridad y protección
 
 | Amenaza | Defensa | Dónde |
@@ -235,7 +245,7 @@ HYDRA-UMC-WATCH/
 ├── app/
 ├── gradle/
 ├── docs/                                 Documentación y protocolos de seguridad
-├── images/                               Medios y diagramas
+├── images/                               Banner y capturas del README
 ├── .github/                              flujo de CI y plantillas de incidencias
 ├── build.gradle.kts                      Build raíz de Gradle
 ├── settings.gradle.kts                   Cableado de módulos

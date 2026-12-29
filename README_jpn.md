@@ -166,6 +166,16 @@ update-from-github.bat    # Windows
 [docs/COMPANION_VERSION_PROTOCOL.md](docs/COMPANION_VERSION_PROTOCOL.md)
 を参照してください。
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="最初の画面" width="100%">
+</p>
+
+<p align="center"><em>Wear OS エミュレーターでのアプリの最初の画面です。まだサーバーとペアリングしていません。</em></p>
+
 ## 🔒 セキュリティと安全
 
 | 脅威 | 防御 | 場所 |
@@ -248,7 +258,7 @@ HYDRA-UMC-WATCH/
 ├── app/
 ├── gradle/
 ├── docs/                                 ドキュメントと安全プロトコル
-├── images/                               メディアと図表
+├── images/                               README のバナーとスクリーンショット
 ├── .github/                              CI ワークフローと Issue テンプレート
 ├── build.gradle.kts                      ルート Gradle ビルド
 ├── settings.gradle.kts                   モジュール接続

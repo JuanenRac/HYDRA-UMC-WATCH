@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "home.png",
+      "alt": {
+        "en": "First screen",
+        "es": "Primera pantalla",
+        "fr": "Premier écran",
+        "it": "Prima schermata",
+        "de": "Erster Bildschirm",
+        "zh": "首屏",
+        "ja": "最初の画面",
+        "pt": "Primeiro ecrã"
+      },
+      "caption": {
+        "en": "The first screen of the app on a Wear OS emulator, not paired to a server yet.",
+        "es": "La primera pantalla de la app en un emulador de Wear OS, todavía sin emparejar con un servidor.",
+        "fr": "Le premier écran de l'application sur un émulateur Wear OS, pas encore appairée à un serveur.",
+        "it": "La prima schermata dell'app su un emulatore Wear OS, non ancora associata a un server.",
+        "de": "Der erste Bildschirm der App auf einem Wear-OS-Emulator, noch nicht mit einem Server gekoppelt.",
+        "zh": "应用在 Wear OS 模拟器上的首屏，尚未与服务器配对。",
+        "ja": "Wear OS エミュレーターでのアプリの最初の画面です。まだサーバーとペアリングしていません。",
+        "pt": "O primeiro ecrã da aplicação num emulador Wear OS, ainda sem emparelhar com um servidor."
+      }
+    }
+  ]
+}

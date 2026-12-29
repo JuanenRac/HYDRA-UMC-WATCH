@@ -160,6 +160,16 @@ emparelhado estiver ligada — é meramente informativo e nunca pode instalar na
 próprio relógio. Veja [docs/COMPANION_VERSION_PROTOCOL.md](docs/COMPANION_VERSION_PROTOCOL.md)
 para a forma dessa mensagem.
 
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="Primeiro ecrã" width="100%">
+</p>
+
+<p align="center"><em>O primeiro ecrã da aplicação num emulador Wear OS, ainda sem emparelhar com um servidor.</em></p>
+
 ## 🔒 Segurança e proteção
 
 | Ameaça | Defesa | Onde |
@@ -232,7 +242,7 @@ HYDRA-UMC-WATCH/
 ├── app/
 ├── gradle/
 ├── docs/                                 Documentação e protocolos de segurança
-├── images/                               Multimédia e diagramas
+├── images/                               Banner e capturas do README
 ├── .github/                              fluxo de CI e modelos de problemas
 ├── build.gradle.kts                      Compilação Gradle raiz
 ├── settings.gradle.kts                   Ligação dos módulos

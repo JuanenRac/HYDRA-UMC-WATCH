@@ -160,6 +160,16 @@ release exists once the paired companion-version status message is wired up
 itself. See [docs/COMPANION_VERSION_PROTOCOL.md](docs/COMPANION_VERSION_PROTOCOL.md)
 for that message shape.
 
+## 🖼️ Screenshots
+
+Captured on a test bench with made-up sample data and no real installation behind them.
+
+<p align="center">
+  <img src="images/screenshots/home.png" alt="First screen" width="100%">
+</p>
+
+<p align="center"><em>The first screen of the app on a Wear OS emulator, not paired to a server yet.</em></p>
+
 ## 🔒 Security & Safety
 
 | Threat | Defence | Where |
@@ -232,7 +242,7 @@ HYDRA-UMC-WATCH/
 ├── app/
 ├── gradle/
 ├── docs/                                 Documentation and safety protocols
-├── images/                               Media and diagrams
+├── images/                               README banner and screenshots
 ├── .github/                              CI workflow and issue templates
 ├── build.gradle.kts                      Root Gradle build
 ├── settings.gradle.kts                   Module wiring
