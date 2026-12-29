@@ -6,6 +6,7 @@
 package com.hydraumc.watch
 
 import android.content.res.Configuration
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,7 +21,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -47,7 +48,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w192dp-h3000dp-watch-xhdpi")
 class ScreenTextFitTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<MainActivity>()
 
     private data class Screen(val language: String, val round: Boolean)
 
@@ -57,7 +58,8 @@ class ScreenTextFitTest {
     @Test
     fun noTextIsCutInAnyLanguageOnRoundOrSquareScreens() {
         var current by mutableStateOf(screens.first())
-        rule.setContent {
+        // The content is put in the activity of the app: the test build has no other activity to compose in.
+        rule.runOnUiThread { rule.activity.setContent {
             val base = ApplicationProvider.getApplicationContext<android.content.Context>()
             val configuration = Configuration(base.resources.configuration).apply {
                 setLocale(Locale.forLanguageTag(current.language))
@@ -71,7 +73,7 @@ class ScreenTextFitTest {
                     Box(Modifier.requiredSize(192.dp, 3000.dp)) { FullScreen() }
                 }
             }
-        }
+        } }
         val cut = mutableListOf<String>()
         var texts = 0
         for (screen in screens) {
