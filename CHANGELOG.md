@@ -10,6 +10,10 @@ All notable changes to this project are documented here.
 
 - Workflow `Release APK starts` (`.github/workflows/release-smoke.yml`, with `tools/release_smoke.sh`): builds the release APK, signs it with a throwaway key made in the run, starts it twice in an emulator and fails when the app closes. It runs on pull requests that change the app or its build, and by hand. No release key is in it.
 
+### Fixed
+
+- **Button texts are no longer cut:** the buttons of the watch screen were fixed circles, so a phrase such as "Speak to HYDRA..." was cut. They are now pills as wide as the list, which grow with their text, and the list keeps a side margin that is larger on a round screen. A new test draws the whole screen in the eight languages, round and square, and fails if any text overflows.
+
 ## [0.3.9] - Signed-manifest flash status and more watch tests
 
 ### Added
