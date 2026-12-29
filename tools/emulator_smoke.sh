@@ -22,8 +22,8 @@ adb logcat -c
 if adb install -r "$APK" 2>&1 | tee /tmp/install.log | grep -q Success; then ok "the debug APK installs"; else bad "the APK did not install"; cat /tmp/install.log; fi
 adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 >/tmp/monkey.log 2>&1
-sleep 20
-if [ -n "$(adb shell pidof "$PACKAGE" | tr -d '\r')" ]; then ok "the app is running 20 seconds after it started"; else bad "the app is not running"; fi
+sleep 75
+if [ -n "$(adb shell pidof "$PACKAGE" | tr -d '\r')" ]; then ok "the app is running 75 seconds after it started"; else bad "the app is not running"; fi
 adb logcat -d >/tmp/logcat.txt 2>&1
 if grep -E "Process: ${PACKAGE//./\.}, PID" /tmp/logcat.txt >/dev/null; then bad "the app crashed"; grep -B2 -A12 -E "Process: ${PACKAGE//./\.}, PID" /tmp/logcat.txt | head -n 40; else ok "no crash of the app in the log"; fi
 if grep -E "ANR in ${PACKAGE//./\\.}" /tmp/logcat.txt >/dev/null; then bad "the app did not respond (ANR)"; else ok "no ANR"; fi
