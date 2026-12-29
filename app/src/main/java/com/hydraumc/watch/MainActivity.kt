@@ -30,19 +30,29 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.Button
+import androidx.wear.compose.material.ContentAlpha
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.TimeText
@@ -700,8 +710,12 @@ fun HydraWatchApp(
                     "motionMaxPreset" to stringResource(R.string.safety_field_preset, presetText),
                 )
             } ?: emptyList()
+            // A round screen loses the corners: the content keeps a wider margin there than on a square one.
+            val screen = LocalConfiguration.current
+            val sideMargin = (screen.screenWidthDp * if (screen.isScreenRound) ROUND_SIDE_MARGIN else SQUARE_SIDE_MARGIN).dp
             ScalingLazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = sideMargin),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 item {
@@ -772,9 +786,7 @@ fun HydraWatchApp(
                         if (update.stage == AppUpdateStage.WAITING) {
                             Text(text = stringResource(R.string.app_update_receiving, update.offer.versionName), style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center)
                         } else {
-                            Button(onClick = onAppUpdateTap) {
-                                Text(text = stringResource(if (update.stage == AppUpdateStage.READY) R.string.app_update_install else R.string.app_update_get, update.offer.versionName), textAlign = TextAlign.Center)
-                            }
+                            WatchButton(text = stringResource(if (update.stage == AppUpdateStage.READY) R.string.app_update_install else R.string.app_update_get, update.offer.versionName), onClick = onAppUpdateTap)
                         }
                     }
                     if (update.stage == AppUpdateStage.FAILED) {
@@ -790,9 +802,7 @@ fun HydraWatchApp(
                     }
                 }
                 item {
-                    Button(onClick = onStartVoiceRecognition, enabled = companionAvailable) {
-                        Text(text = stringResource(R.string.voice_start))
-                    }
+                    WatchButton(text = stringResource(R.string.voice_start), onClick = onStartVoiceRecognition, enabled = companionAvailable)
                 }
                 if (!companionAvailable) {
                     item {
@@ -807,27 +817,19 @@ fun HydraWatchApp(
                     }
                 }
                 item {
-                    Button(onClick = onRefreshSystemStatus) {
-                        Text(text = stringResource(R.string.status_refresh))
-                    }
+                    WatchButton(text = stringResource(R.string.status_refresh), onClick = onRefreshSystemStatus)
                 }
                 item {
-                    Button(onClick = onRefreshServerSecurity) {
-                        Text(text = stringResource(R.string.security_refresh))
-                    }
+                    WatchButton(text = stringResource(R.string.security_refresh), onClick = onRefreshServerSecurity)
                 }
                 item {
-                    Button(onClick = onRefreshSafetyLimits) {
-                        Text(text = stringResource(R.string.safety_refresh))
-                    }
+                    WatchButton(text = stringResource(R.string.safety_refresh), onClick = onRefreshSafetyLimits)
                 }
                 if (safetyLimits != null) {
                     // The four limits: two deliberate taps change one; the phone refuses (and says so) a change that would lower a protection.
                     safetyRows.forEach { (field, label) ->
                         item {
-                            Button(onClick = { onSafetyTap(field) }) {
-                                Text(text = if (safetyArmed == field) stringResource(R.string.safety_second_tap, label) else label)
-                            }
+                            WatchButton(text = if (safetyArmed == field) stringResource(R.string.safety_second_tap, label) else label, onClick = { onSafetyTap(field) })
                         }
                     }
                     item {
@@ -847,21 +849,15 @@ fun HydraWatchApp(
                 if (confirmOffered) {
                     item {
                         // Two deliberate taps confirm the order; nothing moves unless the phone has a session and the reservation.
-                        Button(onClick = onConfirmTap) {
-                            Text(text = stringResource(if (confirmArmed) R.string.confirm_second_tap else R.string.confirm_first_tap))
-                        }
+                        WatchButton(text = stringResource(if (confirmArmed) R.string.confirm_second_tap else R.string.confirm_first_tap), onClick = onConfirmTap)
                     }
                     item {
-                        Button(onClick = onDeclineConfirmation) {
-                            Text(text = stringResource(R.string.confirm_cancel))
-                        }
+                        WatchButton(text = stringResource(R.string.confirm_cancel), onClick = onDeclineConfirmation)
                     }
                 }
                 if (presenceAvailable) {
                     item {
-                        Button(onClick = onTogglePresence) {
-                            Text(text = stringResource(if (presenceOn) R.string.presence_stop else R.string.presence_start))
-                        }
+                        WatchButton(text = stringResource(if (presenceOn) R.string.presence_stop else R.string.presence_start), onClick = onTogglePresence)
                     }
                 }
                 latestVoiceTranscript?.let { transcript ->
@@ -876,12 +872,38 @@ fun HydraWatchApp(
                 item {
                     // Informational local waveform only: this neither
                     // connects to a server nor sends an E-STOP/robot command.
-                    Button(onClick = onTestHaptic) {
-                        Text(text = stringResource(R.string.test_haptic_alert))
-                    }
+                    WatchButton(text = stringResource(R.string.test_haptic_alert), onClick = onTestHaptic)
                 }
             }
         }
+    }
+}
+
+private const val ROUND_SIDE_MARGIN = 0.08f
+private const val SQUARE_SIDE_MARGIN = 0.04f
+
+/**
+ * A button as wide as the list and as tall as its text needs. The round button of Wear Compose has a fixed size of a few
+ * characters, so a sentence in it was cut on the watch.
+ */
+@Composable
+private fun WatchButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(if (enabled) MaterialTheme.colors.primary else MaterialTheme.colors.surface)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = if (enabled) MaterialTheme.colors.onPrimary else MaterialTheme.colors.onSurface.copy(alpha = ContentAlpha.disabled),
+            style = MaterialTheme.typography.button,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
