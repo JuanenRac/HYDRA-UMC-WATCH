@@ -17,6 +17,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **The version code guard no longer passes when it cannot read the version of the latest release:** a refused read or a release without a readable version is now a failure.
 - **Button texts are no longer cut:** the buttons of the watch screen were fixed circles, so a phrase such as "Speak to HYDRA..." was cut. They are now pills as wide as the list, which grow with their text, and the list keeps a side margin that is larger on a round screen. A new test draws the whole screen in the eight languages, round and square, and fails if any text overflows.
 
 ## [0.3.9] - Signed-manifest flash status and more watch tests
