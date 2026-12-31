@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README files in the eight languages state the current number of automated tests, 274.
+
 ## [0.4.0] - Readable buttons, a stricter version guard and a release start check
 
 ### Changed
