@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.4.0] - Readable buttons, a stricter version guard and a release start check
+
 ### Changed
 
 - The emulator check waits 75 seconds before it takes its screenshot, so the picture shows the first screen of the app and not the start-up of the system.
