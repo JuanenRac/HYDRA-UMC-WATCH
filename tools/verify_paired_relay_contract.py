@@ -2,30 +2,29 @@
 # =============================================================================
 # HYDRA-UMC-WATCH - Paired phone relay contract verification
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
-# GPL-3.0 - see LICENSE
+# GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Statically verify the Watch/Android Data Layer safety boundary.
 
 It is intentionally independent of a physical watch. Pairing, radio and STT
 still need hardware evidence, but a source drift must not silently change a
 path, package ID or listener declaration before that phase.
+
+Both repositories have to be side by side; without the phone repository there is
+nothing to compare with and the check says that it was skipped.
 """
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-ANDROID = ROOT.parent / "HYDRA-UMC-ANDROID-CONTROL"
 APPLICATION_ID = 'applicationId = "com.hydraumc.control"'
-PATHS = (
-    "/hydra-umc/voice-turn/v1",
-    "/hydra-umc/system-status/v1",
-    "/hydra-umc/assistant-reply/v1",
-    "/hydra-umc/system-status-reply/v1",
-)
+PATH_LITERAL = re.compile(r'"(/hydra-umc/[a-z0-9/-]+/v[0-9]+)"')
 
 
 def fail(message: str) -> None:
@@ -45,30 +44,41 @@ def require(text: str, fragment: str, description: str) -> None:
         fail(description)
 
 
-def main() -> int:
-    watch_gradle = read(ROOT / "app" / "build.gradle.kts")
-    android_gradle = read(ANDROID / "app" / "build.gradle.kts")
-    watch_manifest = read(ROOT / "app" / "src" / "main" / "AndroidManifest.xml")
-    android_manifest = read(ANDROID / "app" / "src" / "main" / "AndroidManifest.xml")
-    watch_transport = read(ROOT / "app" / "src" / "main" / "java" / "com" / "hydraumc" / "watch" / "transport" / "WatchRelayTransport.kt")
-    android_service = read(ANDROID / "app" / "src" / "main" / "java" / "com" / "hydraumc" / "control" / "wear" / "WatchVoiceRelayService.kt")
+def sources(root: Path) -> str:
+    return "\n".join(read(p) for p in sorted((root / "app" / "src" / "main" / "java").rglob("*.kt")))
 
-    require(watch_gradle, APPLICATION_ID, "Watch applicationId must match Android Control")
-    require(android_gradle, APPLICATION_ID, "Android Control applicationId changed")
-    for text, owner in ((watch_gradle, "Watch"), (android_gradle, "Android Control")):
-        require(text, "libs.play.services.wearable", f"{owner} lacks the official Wear Data Layer dependency")
-    for text, owner in ((watch_manifest, "Watch"), (android_manifest, "Android Control")):
-        require(text, "com.google.android.gms.wearable.MESSAGE_RECEIVED", f"{owner} lacks a Wear message listener")
-        require(text, 'android:pathPrefix="/hydra-umc/"', f"{owner} listener path prefix drifted")
-    for path in PATHS:
-        require(watch_transport, path, f"Watch transport lacks {path}")
-        require(android_service, path, f"Android relay lacks {path}")
-    require(android_service, "authenticatedClient().postWatchVoiceTurn(turn)", "voice route must use Server relay")
-    require(android_service, "authenticatedClient().getWatchSystemStatus()", "status route must use Server")
-    if "postRobotCommand" in android_service or "sendAtomicCommand" in android_service:
+
+def verify(root: Path, android: Path) -> str:
+    """Returns the PASS line, or SKIP when the phone repository is not there; exits with FAIL on a drift."""
+    if not (android / "app" / "build.gradle.kts").is_file():
+        return f"PAIRED_RELAY_CONTRACT=SKIP {android.name} is not next to this repository: nothing to compare with"
+    require(read(root / "app" / "build.gradle.kts"), APPLICATION_ID, "Watch applicationId must match Android Control")
+    require(read(android / "app" / "build.gradle.kts"), APPLICATION_ID, "Android Control applicationId changed")
+    for repo, owner in ((root, "Watch"), (android, "Android Control")):
+        require(read(repo / "app" / "build.gradle.kts"), "libs.play.services.wearable", f"{owner} lacks the official Wear Data Layer dependency")
+        manifest = read(repo / "app" / "src" / "main" / "AndroidManifest.xml")
+        require(manifest, "com.google.android.gms.wearable.MESSAGE_RECEIVED", f"{owner} lacks a Wear message listener")
+        require(manifest, 'android:pathPrefix="/hydra-umc/"', f"{owner} listener path prefix drifted")
+    contract = "docs/watch_relay_contract.json"
+    if json.loads(read(root / contract)) != json.loads(read(android / contract)):
+        fail(f"{contract} differs between the two repositories")
+    watch_code, phone_code = sources(root), sources(android)
+    watch_paths, phone_paths = set(PATH_LITERAL.findall(watch_code)), set(PATH_LITERAL.findall(phone_code))
+    if not watch_paths:
+        fail("no relay path found in the watch")
+    if watch_paths != phone_paths:
+        fail(f"relay paths differ: only in the watch {sorted(watch_paths - phone_paths)}, only in the phone {sorted(phone_paths - watch_paths)}")
+    relay = "".join(read(p) for p in sorted((android / "app" / "src" / "main" / "java").rglob("WatchRelay*.kt"))
+                    ) + "".join(read(p) for p in sorted((android / "app" / "src" / "main" / "java").rglob("WatchVoiceRelayService.kt")))
+    require(relay, "postWatchVoiceTurn(turn)", "voice route must use Server relay")
+    require(relay, "getWatchSystemStatus()", "status route must use Server")
+    if "postRobotCommand" in relay or "sendAtomicCommand" in relay:
         fail("Watch relay must not invoke robot control")
+    return f"PAIRED_RELAY_CONTRACT=PASS package=com.hydraumc.control paths={len(watch_paths)} robot_commands=0"
 
-    print("PAIRED_RELAY_CONTRACT=PASS package=com.hydraumc.control paths=4 robot_commands=0")
+
+def main() -> int:
+    print(verify(ROOT, ROOT.parent / "HYDRA-UMC-ANDROID-CONTROL"))
     return 0
 
 

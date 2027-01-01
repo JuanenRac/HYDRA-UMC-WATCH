@@ -45,13 +45,16 @@
     <string name="presence_start">Je suis dans la cellule (présence)</string>
     <string name="presence_stop">Terminer la présence</string>
     <string name="presence_notification_title">Présence active</string>
-    <string name="presence_notification_text">L\'installation sait que vous êtes dans la cellule.</string>
+    <string name="presence_notification_text">L’installation a confirmé que vous êtes dans la cellule.</string>
+    <string name="presence_waiting">En attente de la confirmation de l’installation que vous êtes dans la cellule.</string>
+    <string name="presence_unconfirmed">NON confirmé : l’installation ne sait peut-être pas que vous êtes dans la cellule.</string>
+    <string name="presence_refused">Refusé : l’installation n’enregistre pas votre présence.</string>
     <string name="confirm_first_tap">Confirmer l\'ordre (appuyer deux fois)</string>
     <string name="confirm_second_tap">Appuyez encore pour confirmer</string>
     <string name="confirm_cancel">Annuler l\'ordre</string>
     <string name="confirm_tap_again">Appuyez encore dans %1$d s pour confirmer.</string>
     <string name="confirm_sent">Confirmation envoyée par le téléphone associé…</string>
-    <string name="confirm_not_sent">La confirmation n\'a pas pu être envoyée. Redites l\'ordre.</string>
+    <string name="confirm_unknown">On ne sait pas si l’ordre a été exécuté. Vérifiez le robot avant de le répéter.</string>
     <string name="confirm_expired">La confirmation a expiré. Redites l\'ordre.</string>
     <string name="confirm_repeat_order">Confirmation impossible sur la montre. Redites l\'ordre.</string>
     <string name="complication_title">@string/common_robots</string>
@@ -188,6 +191,7 @@
     <string name="safety_tap_again">Touchez la même ligne dans les %1$d s pour changer.</string>
     <string name="safety_sent">Envoyé au téléphone…</string>
     <string name="safety_not_sent">Non envoyé : le téléphone n\'a pas répondu.</string>
+    <string name="safety_no_answer">Pas de réponse : la limite n’a peut-être pas changé.</string>
     <string name="safety_outcome_applied">Fait : le serveur l\'a pris.</string>
     <string name="safety_outcome_needs_phone">Cela abaisse une protection : faites-le dans l\'application du téléphone.</string>
     <string name="safety_outcome_refused">Le serveur ne l\'a pas accepté.</string>

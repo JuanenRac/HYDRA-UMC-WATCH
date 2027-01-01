@@ -92,13 +92,13 @@ adb -s "$HYDRA_UMC_SERIAL" shell getprop ro.build.characteristics | grep -qi wat
     echo '[X] The selected device is not a watch (ro.build.characteristics has no "watch").'
     exit 1
 }
-HYDRA_UMC_INSTALLED_VERSION="$(adb -s "$HYDRA_UMC_SERIAL" shell dumpsys package "$HYDRA_UMC_PACKAGE" | sed -n 's/^versionName=//p' | tr -d '\r' | head -n 1)"
+HYDRA_UMC_INSTALLED_VERSION="$(adb -s "$HYDRA_UMC_SERIAL" shell dumpsys package "$HYDRA_UMC_PACKAGE" | sed -n 's/^ *versionName=//p' | tr -d '\r' | head -n 1)"
 [[ -n "$HYDRA_UMC_INSTALLED_VERSION" ]] || {
     echo "[X] $HYDRA_UMC_PACKAGE is not installed on the selected device."
     echo '    Install an initial trusted APK with run.sh or adb install first.'
     exit 1
 }
-if ! python3 -c 'import re,sys; p=lambda v: tuple(map(int,re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)",v.strip()).groups())) if re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)",v.strip()) else None; old,new=p(sys.argv[1]),p(sys.argv[2]); raise SystemExit(0 if old and new and new>old else 1)' "$HYDRA_UMC_INSTALLED_VERSION" "$HYDRA_UMC_REMOTE_TAG"; then
+if ! python3 "$(dirname "$0")/tools/newer_version.py" "$HYDRA_UMC_INSTALLED_VERSION" "$HYDRA_UMC_REMOTE_TAG"; then
     printf '[OK] Watch is already current or the release tag is invalid.\n     Installed: v%s  Latest: %s\n' "$HYDRA_UMC_INSTALLED_VERSION" "$HYDRA_UMC_REMOTE_TAG"
     exit 0
 fi

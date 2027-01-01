@@ -45,13 +45,16 @@
     <string name="presence_start">Ich bin in der Zelle (Anwesenheit)</string>
     <string name="presence_stop">Anwesenheit beenden</string>
     <string name="presence_notification_title">Anwesenheit aktiv</string>
-    <string name="presence_notification_text">Die Anlage weiß, dass Sie in der Zelle sind.</string>
+    <string name="presence_notification_text">Die Anlage hat bestätigt, dass du in der Zelle bist.</string>
+    <string name="presence_waiting">Warten, bis die Anlage bestätigt, dass du in der Zelle bist.</string>
+    <string name="presence_unconfirmed">NICHT bestätigt: Die Anlage weiß vielleicht nicht, dass du in der Zelle bist.</string>
+    <string name="presence_refused">Abgelehnt: Die Anlage erfasst deine Anwesenheit nicht.</string>
     <string name="confirm_first_tap">Befehl bestätigen (zweimal tippen)</string>
     <string name="confirm_second_tap">Zum Bestätigen erneut tippen</string>
     <string name="confirm_cancel">Befehl abbrechen</string>
     <string name="confirm_tap_again">Innerhalb von %1$d s erneut tippen, um zu bestätigen.</string>
     <string name="confirm_sent">Bestätigung über das gekoppelte Telefon gesendet…</string>
-    <string name="confirm_not_sent">Die Bestätigung konnte nicht gesendet werden. Sprechen Sie den Befehl erneut.</string>
+    <string name="confirm_unknown">Es ist nicht bekannt, ob der Befehl ausgeführt wurde. Prüfe den Roboter, bevor du ihn wiederholst.</string>
     <string name="confirm_expired">Die Bestätigung ist abgelaufen. Sprechen Sie den Befehl erneut.</string>
     <string name="confirm_repeat_order">Auf der Uhr nicht bestätigbar. Sprechen Sie den Befehl erneut.</string>
     <string name="complication_title">@string/common_robots</string>
@@ -188,6 +191,7 @@
     <string name="safety_tap_again">Tippen Sie dieselbe Zeile innerhalb von %1$d s noch einmal, um zu ändern.</string>
     <string name="safety_sent">An das Telefon gesendet…</string>
     <string name="safety_not_sent">Nicht gesendet: Das Telefon antwortete nicht.</string>
+    <string name="safety_no_answer">Keine Antwort: Die Grenze wurde vielleicht nicht geändert.</string>
     <string name="safety_outcome_applied">Erledigt: Der Server hat es.</string>
     <string name="safety_outcome_needs_phone">Das senkt einen Schutz: Bitte in der Telefon-App ausführen.</string>
     <string name="safety_outcome_refused">Der Server hat es nicht angenommen.</string>

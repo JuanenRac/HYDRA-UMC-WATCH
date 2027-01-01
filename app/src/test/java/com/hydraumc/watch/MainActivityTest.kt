@@ -39,6 +39,23 @@ class MainActivityTest {
     }
 
     @Test
+    fun anAnswerOfTheAssistantOrALaterWarningDoesNotHideACriticalAlert() {
+        relay(SyncMessage.Alert(com.hydraumc.watch.haptics.AlertSeverity.CRITICAL, "E-STOP engaged"))
+        relay(SyncMessage.Alert(com.hydraumc.watch.haptics.AlertSeverity.WARNING, "pressure low"))
+        rule.onNodeWithText("E-STOP engaged", substring = true).assertExists()
+        rule.onNodeWithText("pressure low", substring = true).assertExists()
+    }
+
+    @Test
+    fun theStopRestoredAfterARestartShowsFromTheStatusAndClearsWithIt() {
+        val line = rule.activity.getString(R.string.stop_restored_line)
+        relay(SyncMessage.SystemStatus(headline = "Cell A", detail = "idle", stopRestored = true))
+        rule.onNodeWithText(line).assertExists()
+        relay(SyncMessage.SystemStatus(headline = "Cell A", detail = "idle", stopRestored = false))
+        rule.onNodeWithText(line).assertDoesNotExist()
+    }
+
+    @Test
     fun theScreenIgnoresTouchesThroughAnOverlayByDefault() {
         org.junit.Assert.assertTrue(rule.activity.window.decorView.filterTouchesWhenObscured)
     }

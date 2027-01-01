@@ -6,7 +6,9 @@
 package com.hydraumc.watch.haptics
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -29,8 +31,16 @@ class HapticAlertPlayer(context: Context) {
         val target = vibrator ?: return
         if (!target.hasVibrator()) return
         val waveform = patternFor(severity)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            target.vibrate(VibrationEffect.createWaveform(waveform, -1))
+        // A vibration that does not say what it is for is ignored while the app is not in view (Android 10 on).
+        val usage = if (severity == AlertSeverity.CRITICAL) AudioAttributes.USAGE_ALARM else AudioAttributes.USAGE_NOTIFICATION
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            target.vibrate(
+                VibrationEffect.createWaveform(waveform, -1),
+                VibrationAttributes.createForUsage(if (severity == AlertSeverity.CRITICAL) VibrationAttributes.USAGE_ALARM else VibrationAttributes.USAGE_NOTIFICATION),
+            )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            @Suppress("DEPRECATION")
+            target.vibrate(VibrationEffect.createWaveform(waveform, -1), AudioAttributes.Builder().setUsage(usage).build())
         } else {
             @Suppress("DEPRECATION")
             target.vibrate(waveform, -1)

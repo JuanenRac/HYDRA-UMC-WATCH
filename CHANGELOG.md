@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- The presence notification no longer says that the plant knows you are in the cell unless the server has just answered a heartbeat: it says waiting, not confirmed or refused, and it vibrates when the confirmation is lost. It needs a phone app that sends the answer back.
+- A confirmed order with no answer is reported as unknown ("check the robot before repeating it"), and a late answer is still shown.
+- The highest motion preset is tightened step by step from the wrist (fast, medium, slow) instead of asking for the next faster one first.
+- A change of a limit, a status or a security request that gets no answer says so, and the last known status stays on the screen meanwhile.
+- The watch face asks again when the number of robots expires, so it shows "?" instead of an old count.
+- An answer of the assistant no longer wipes the status, and the alarm mark, of the watch face and the tile.
+- A later alert no longer replaces a critical one, on the screen or among the notifications, and a notification touched with the app open is removed.
+- A critical alert uses its own channel with vibration and asks for it as an alarm, so it can vibrate with the app closed (not tried on a real watch).
+- The text of the order stays on the screen between the two taps of the confirmation.
+- The notice that the server is stopped only because it restarted comes inside the status too, so it shows when the app is opened or refreshed.
+- The check of the relay contract with the phone app reads the current files and compares every path; without the phone repository it says that it was skipped.
+- The updater by cable compares versions of three and four numbers and reads the installed version.
+
+### Removed
+
+- The setting `updates.require_release_signature`, which nothing read.
+
 - The README files in the eight languages state the current number of automated tests, 274.
 
 ## [0.4.0] - Readable buttons, a stricter version guard and a release start check

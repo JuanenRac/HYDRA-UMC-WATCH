@@ -45,13 +45,16 @@
     <string name="presence_start">I am in the cell (presence)</string>
     <string name="presence_stop">End presence</string>
     <string name="presence_notification_title">Presence on</string>
-    <string name="presence_notification_text">The plant is told that you are in the cell.</string>
+    <string name="presence_notification_text">The plant has confirmed that you are in the cell.</string>
+    <string name="presence_waiting">Waiting for the plant to confirm that you are in the cell.</string>
+    <string name="presence_unconfirmed">NOT confirmed: the plant may not know that you are in the cell.</string>
+    <string name="presence_refused">Refused: the plant does not register your presence.</string>
     <string name="confirm_first_tap">Confirm order (tap twice)</string>
     <string name="confirm_second_tap">Tap again to confirm</string>
     <string name="confirm_cancel">Cancel order</string>
     <string name="confirm_tap_again">Tap again within %1$d s to confirm.</string>
     <string name="confirm_sent">Confirmation sent through the paired phone…</string>
-    <string name="confirm_not_sent">The confirmation could not be sent. Speak the order again.</string>
+    <string name="confirm_unknown">It is not known whether the order was done. Check the robot before repeating it.</string>
     <string name="confirm_expired">The confirmation ran out. Speak the order again.</string>
     <string name="confirm_repeat_order">It cannot be confirmed on the watch. Speak the order again.</string>
     <string name="complication_title">@string/common_robots</string>
@@ -188,6 +191,7 @@
     <string name="safety_tap_again">Tap the same line again within %1$d s to change it.</string>
     <string name="safety_sent">Sent to the phone…</string>
     <string name="safety_not_sent">Not sent: the phone did not answer.</string>
+    <string name="safety_no_answer">No answer: the limit may not have changed.</string>
     <string name="safety_outcome_applied">Done: the server has it.</string>
     <string name="safety_outcome_needs_phone">This lowers a protection: do it in the phone app.</string>
     <string name="safety_outcome_refused">The server did not accept it.</string>

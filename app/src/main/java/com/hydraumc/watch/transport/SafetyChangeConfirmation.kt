@@ -38,12 +38,12 @@ class SafetyChangeConfirmation(
     private var armedValue: String? = null
     private var firstTapAtMs = 0L
 
-    /** The value the next tap on [field] sets: a flag flips, and the highest preset moves one step up and wraps to the slowest. */
+    /** The value the next tap on [field] sets: a flag flips, and the highest preset moves one step down (the safer one), down to the slowest. */
     fun nextValue(field: String, current: SyncMessage.SafetyLimitsStatus): String = when (field) {
         "armRequired" -> (!current.armRequired).toString()
         "requireControllerId" -> (!current.requireControllerId).toString()
         "motionEnabled" -> (!current.motionEnabled).toString()
-        else -> SAFETY_PRESETS[(SAFETY_PRESETS.indexOf(current.motionMaxPreset) + 1) % SAFETY_PRESETS.size]
+        else -> SAFETY_PRESETS[(SAFETY_PRESETS.indexOf(current.motionMaxPreset) - 1).coerceAtLeast(0)]
     }
 
     /** The limit that waits for its second tap, or null. */

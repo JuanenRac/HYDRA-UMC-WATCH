@@ -62,6 +62,9 @@
             </intent-filter>
         </service>
 
+        <!-- Asks the watch face to read the state again when it has expired. -->
+        <receiver android:name=".complication.ComplicationStaleReceiver" android:exported="false" />
+
         <!-- The package installer of the system answers here. -->
         <receiver android:name=".update.AppUpdateInstallReceiver" android:exported="false" />
 

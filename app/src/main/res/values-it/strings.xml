@@ -45,13 +45,16 @@
     <string name="presence_start">Sono nella cella (presenza)</string>
     <string name="presence_stop">Termina presenza</string>
     <string name="presence_notification_title">Presenza attiva</string>
-    <string name="presence_notification_text">L\'impianto sa che sei nella cella.</string>
+    <string name="presence_notification_text">L’impianto ha confermato che sei nella cella.</string>
+    <string name="presence_waiting">In attesa che l’impianto confermi che sei nella cella.</string>
+    <string name="presence_unconfirmed">NON confermato: l’impianto potrebbe non sapere che sei nella cella.</string>
+    <string name="presence_refused">Rifiutato: l’impianto non registra la tua presenza.</string>
     <string name="confirm_first_tap">Conferma comando (tocca due volte)</string>
     <string name="confirm_second_tap">Tocca ancora per confermare</string>
     <string name="confirm_cancel">Annulla comando</string>
     <string name="confirm_tap_again">Tocca ancora entro %1$d s per confermare.</string>
     <string name="confirm_sent">Conferma inviata tramite il telefono associato…</string>
-    <string name="confirm_not_sent">Impossibile inviare la conferma. Ripeti il comando.</string>
+    <string name="confirm_unknown">Non si sa se l’ordine è stato eseguito. Controlla il robot prima di ripeterlo.</string>
     <string name="confirm_expired">La conferma è scaduta. Ripeti il comando.</string>
     <string name="confirm_repeat_order">Impossibile confermare sull\'orologio. Ripeti il comando.</string>
     <string name="complication_title">@string/common_robots</string>
@@ -188,6 +191,7 @@
     <string name="safety_tap_again">Tocca di nuovo la stessa riga entro %1$d s per cambiare.</string>
     <string name="safety_sent">Inviato al telefono…</string>
     <string name="safety_not_sent">Non inviato: il telefono non ha risposto.</string>
+    <string name="safety_no_answer">Nessuna risposta: il limite potrebbe non essere cambiato.</string>
     <string name="safety_outcome_applied">Fatto: il server l\'ha preso.</string>
     <string name="safety_outcome_needs_phone">Questo abbassa una protezione: fallo nell\'app del telefono.</string>
     <string name="safety_outcome_refused">Il server non l\'ha accettato.</string>

@@ -77,14 +77,14 @@ class SafetyLimitsWatchTest {
     }
 
     @Test
-    fun `the next value of a limit flips a flag and walks the presets`() {
+    fun `the next value of a limit flips a flag and steps the preset towards the safer one`() {
         val gate = SafetyChangeConfirmation()
         assertEquals("false", gate.nextValue("armRequired", status))
         assertEquals("true", gate.nextValue("requireControllerId", status))
         assertEquals("true", gate.nextValue("motionEnabled", status))
-        assertEquals("medium", gate.nextValue("motionMaxPreset", status))
-        assertEquals("fast", gate.nextValue("motionMaxPreset", status.copy(motionMaxPreset = "medium")))
-        assertEquals("slow", gate.nextValue("motionMaxPreset", status.copy(motionMaxPreset = "fast")))
+        assertEquals("slow", gate.nextValue("motionMaxPreset", status))
+        assertEquals("slow", gate.nextValue("motionMaxPreset", status.copy(motionMaxPreset = "medium")))
+        assertEquals("medium", gate.nextValue("motionMaxPreset", status.copy(motionMaxPreset = "fast")))
     }
 
     @Test

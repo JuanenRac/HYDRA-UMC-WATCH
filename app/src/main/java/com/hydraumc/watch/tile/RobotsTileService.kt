@@ -79,7 +79,7 @@ class RobotsTileService : TileService() {
     }
 
     private fun currentSummary(config: WatchConfig): ComplicationSummary {
-        val kept = runCatching { LastRelayStore(SharedPrefsKeyValueStore(applicationContext)).load() }.getOrNull()
+        val kept = runCatching { LastRelayStore(SharedPrefsKeyValueStore(applicationContext)).loadStatus() }.getOrNull()
         val status = kept?.first as? SyncMessage.SystemStatus
         val ageMs = kept?.let { System.currentTimeMillis() - it.second }
         return ComplicationSummary.from(status, ageMs, config.complicationStaleAfterMs)

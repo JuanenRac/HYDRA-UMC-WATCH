@@ -45,6 +45,8 @@ object WatchRelayPaths {
     const val PRESENCE = "/hydra-umc/presence/v1"
     /** Watch -> phone: the two-step confirmation of a spoken order. */
     const val VOICE_CONFIRM = "/hydra-umc/voice-confirm/v1"
+    /** Phone -> watch: what the server said to a presence heartbeat. */
+    const val PRESENCE_STATUS = "/hydra-umc/presence-status/v1"
 }
 
 // (P2):

@@ -70,6 +70,10 @@ import com.hydraumc.watch.transport.AlertNotifier
 import com.hydraumc.watch.transport.AlertPolicy
 import com.hydraumc.watch.transport.ConfirmTapResult
 import com.hydraumc.watch.transport.PresenceHeartbeatService
+import com.hydraumc.watch.transport.PresenceLinkHolder
+import com.hydraumc.watch.transport.ReplyDeadlines
+import com.hydraumc.watch.transport.ShownAlert
+import com.hydraumc.watch.transport.UnseenAlerts
 import com.hydraumc.watch.transport.TwoStepConfirmation
 import com.hydraumc.watch.transport.CriticalActionGate
 import com.hydraumc.watch.transport.LastKnownStateCache
@@ -163,6 +167,16 @@ class MainActivity : ComponentActivity() {
     private var confirmOffered by mutableStateOf(false)
     private var confirmArmed by mutableStateOf(false)
     private var presenceOn by mutableStateOf(false)
+    /** What is known about the plant receiving the presence, as a line; null while the presence is off. */
+    private var presenceLine by mutableStateOf<String?>(null)
+    /** The line about a status that was asked for and has not come. */
+    private var statusNote by mutableStateOf<String?>(null)
+    /** Alerts received before the newest one and not yet pushed out. */
+    private var earlierAlerts by mutableStateOf<List<String>>(emptyList())
+    private val unseenAlerts = UnseenAlerts()
+    private val replyDeadlines = ReplyDeadlines()
+    /** The text of the order that waits for its two taps, kept so the second tap is made with it in view. */
+    private var offeredOrder: String? = null
     private val lastRelayStore by lazy { LastRelayStore(SharedPrefsKeyValueStore(applicationContext)) }
     private var textToSpeech: TextToSpeech? = null
     @Volatile private var textToSpeechReady = false
@@ -196,13 +210,32 @@ class MainActivity : ComponentActivity() {
             }
             confirmArmed = confirmOffered && twoStep.isArmed(System.currentTimeMillis())
             presenceOn = PresenceHeartbeatService.running
+            showPresenceLine()
             if (pendingVoiceRequest.isExpired(System.currentTimeMillis())) {
-                // nobody answered: say so instead of staying on "sending"
-                pendingVoiceRequest.clear()
-                voiceStatus = getString(R.string.voice_phone_unavailable)
+                // nobody answered: say so instead of staying on "sending"; a confirmed order may have been done
+                voiceStatus = getString(if (pendingVoiceRequest.giveUp()) R.string.confirm_unknown else R.string.voice_phone_unavailable)
                 hapticAlertPlayer.play(AlertSeverity.WARNING)
             }
+            replyDeadlines.expired(System.currentTimeMillis()).forEach { noAnswer(it) }
             staleCheckHandler.postDelayed(this, STALE_CHECK_PERIOD_MS)
+        }
+    }
+
+    /** A request to the phone got no answer in time. */
+    private fun noAnswer(key: String) {
+        when (key) {
+            ReplyDeadlines.LIMITS -> safetyNote = getString(R.string.safety_no_answer)
+            ReplyDeadlines.SECURITY -> securityStatus = getString(R.string.status_phone_unavailable)
+            else -> statusNote = getString(R.string.status_phone_unavailable)
+        }
+        hapticAlertPlayer.play(AlertSeverity.WARNING)
+    }
+
+    private fun showPresenceLine() {
+        presenceLine = if (PresenceHeartbeatService.running) {
+            getString(PresenceHeartbeatService.presenceTextRes(PresenceLinkHolder.link.state(System.currentTimeMillis())))
+        } else {
+            null
         }
     }
 
@@ -235,6 +268,7 @@ class MainActivity : ComponentActivity() {
                     // a reply that asks for confirmation and brings a token is offered for the two taps (never a held one)
                     confirmOffered = twoStep.offer(message, System.currentTimeMillis())
                     confirmArmed = false
+                    offeredOrder = resolvedText
                     if (message.requiresConfirmation && !confirmOffered && config.confirmEnabled) {
                         voiceStatus = resolvedText + "\n" + getString(R.string.confirm_repeat_order)
                     }
@@ -252,12 +286,20 @@ class MainActivity : ComponentActivity() {
                     val headline = RelayText.headline(this, message)
                     val detail = RelayText.detail(this, message)
                     systemStatus = "$headline: $detail"
+                    statusNote = null
+                    replyDeadlines.done(ReplyDeadlines.STATUS)
+                    // the phone answers a request it could not carry out with an "offline" status
+                    if (message.errorCode != null) {
+                        listOf(ReplyDeadlines.LIMITS, ReplyDeadlines.SECURITY).forEach { if (replyDeadlines.done(it)) noAnswer(it) }
+                    }
+                    // the stop restored after a restart also comes inside the status, so it shows when the app is opened or refreshed
+                    message.stopRestored?.let { stopRestoredLine = if (it) getString(R.string.stop_restored_line) else null }
                     if (held) return
                     if (message.speak) speak("$headline. $detail")
                     hapticAlertPlayer.play(hapticSeverityFor(message.level, message.errorCode))
                 }
                 is SyncMessage.Alert -> {
-                    alertText = getString(
+                    val line = getString(
                         R.string.alert_line,
                         getString(
                             when (message.severity) {
@@ -268,6 +310,9 @@ class MainActivity : ComponentActivity() {
                         ),
                         message.message,
                     )
+                    val shown = unseenAlerts.add(ShownAlert(line, message.severity, receivedAtMs))
+                    alertText = shown.first().text
+                    earlierAlerts = shown.drop(1).map { it.text }
                     alertReceivedAtMs = receivedAtMs
                     alertOutdated = AlertPolicy.isOutdated(receivedAtMs, System.currentTimeMillis(), config.alertsStaleAfterMs)
                     // a held alert is shown, but it is not news any more: no vibration (the service played it when it arrived)
@@ -291,6 +336,7 @@ class MainActivity : ComponentActivity() {
                 is SyncMessage.SafetyLimitsStatus -> {
                     // the four limits as the server holds them; after a change the sentence says what became of it (a change that would lower a protection is made on the phone)
                     safetyLimits = message
+                    replyDeadlines.done(ReplyDeadlines.LIMITS)
                     safetyArmed = null
                     safetyNote = when (message.outcome) {
                         "applied" -> getString(R.string.safety_outcome_applied)
@@ -302,6 +348,7 @@ class MainActivity : ComponentActivity() {
                 }
                 is SyncMessage.ServerSecurityStatus -> {
                     // read only: it is shown, never acted on, and it does not speak or vibrate (it is a glance, not an alert)
+                    replyDeadlines.done(ReplyDeadlines.SECURITY)
                     securityStatus = securityStatusText(message)
                 }
                 else -> Unit
@@ -322,7 +369,8 @@ class MainActivity : ComponentActivity() {
             is ConfirmTapResult.CompanionMissing -> voiceStatus = getString(R.string.companion_required)
             is ConfirmTapResult.FirstTap -> {
                 confirmArmed = true
-                voiceStatus = getString(R.string.confirm_tap_again, (result.windowMs / 1000L).toInt())
+                val again = getString(R.string.confirm_tap_again, (result.windowMs / 1000L).toInt())
+                voiceStatus = offeredOrder?.let { it + "\n" + again } ?: again
                 hapticAlertPlayer.play(AlertSeverity.INFO)
             }
             is ConfirmTapResult.TooFast -> Unit
@@ -330,12 +378,13 @@ class MainActivity : ComponentActivity() {
                 confirmOffered = false
                 confirmArmed = false
                 voiceStatus = getString(R.string.confirm_sent)
-                pendingVoiceRequest.begin(result.confirmation.requestId, now)
+                pendingVoiceRequest.begin(result.confirmation.requestId, now, isConfirmation = true)
                 hapticAlertPlayer.play(AlertSeverity.WARNING)
                 relayTransport.sendVoiceConfirm(result.confirmation) { sent ->
                     if (sent.isFailure) runOnUiThread {
-                        pendingVoiceRequest.clear()
-                        voiceStatus = getString(R.string.confirm_not_sent)
+                        // the message may have reached the phone: do not invite to repeat the order
+                        pendingVoiceRequest.giveUp()
+                        voiceStatus = getString(R.string.confirm_unknown)
                         hapticAlertPlayer.play(AlertSeverity.WARNING)
                     }
                 }
@@ -371,8 +420,10 @@ class MainActivity : ComponentActivity() {
             is SafetyTapResult.Confirmed -> {
                 safetyArmed = null
                 safetyNote = getString(R.string.safety_sent)
+                replyDeadlines.begin(ReplyDeadlines.LIMITS, now)
                 relayTransport.sendSafetyLimitsChange(result.change) { sent ->
                     if (sent.isFailure) runOnUiThread {
+                        replyDeadlines.done(ReplyDeadlines.LIMITS)
                         safetyNote = getString(R.string.safety_not_sent)
                         hapticAlertPlayer.play(AlertSeverity.WARNING)
                     }
@@ -385,8 +436,10 @@ class MainActivity : ComponentActivity() {
         safetyConfirmation.clear()
         safetyArmed = null
         safetyNote = getString(R.string.safety_loading)
+        replyDeadlines.begin(ReplyDeadlines.LIMITS, System.currentTimeMillis())
         relayTransport.requestSafetyLimits { result ->
             if (result.isFailure) runOnUiThread {
+                replyDeadlines.done(ReplyDeadlines.LIMITS)
                 safetyNote = getString(R.string.status_phone_unavailable)
                 hapticAlertPlayer.play(AlertSeverity.WARNING)
             }
@@ -459,7 +512,7 @@ class MainActivity : ComponentActivity() {
         attachAmbientMode()
         // The notification of a message that arrived while this screen did not exist has done its job.
         NotificationManagerCompat.from(this).cancel(RelayNotifier.NOTIFICATION_ID)
-        NotificationManagerCompat.from(this).cancel(AlertNotifier.NOTIFICATION_ID)
+        AlertNotifier.cancelAll(this)
         presenceOn = PresenceHeartbeatService.running
         askForNotificationsOnce()
         restoreLastKnownState()
@@ -502,6 +555,9 @@ class MainActivity : ComponentActivity() {
                 confirmArmed = confirmArmed,
                 presenceAvailable = config.presenceEnabled,
                 presenceOn = presenceOn,
+                presenceLine = presenceLine,
+                statusNote = statusNote,
+                earlierAlerts = earlierAlerts,
                 onConfirmTap = ::onConfirmTap,
                 onDeclineConfirmation = ::onDeclineConfirmation,
                 onTogglePresence = ::onTogglePresence,
@@ -513,6 +569,13 @@ class MainActivity : ComponentActivity() {
                 onTestHaptic = { hapticAlertPlayer.play(AlertSeverity.INFO) },
             )
         }
+    }
+
+    /** The app was already open and a notification of it was touched: that notification has done its job. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        NotificationManagerCompat.from(this).cancel(RelayNotifier.NOTIFICATION_ID)
+        AlertNotifier.cancelAll(this)
     }
 
     /** The one button of the update: asks the phone for the app, or installs the one already received and verified. Nothing happens without this press. */
@@ -538,14 +601,16 @@ class MainActivity : ComponentActivity() {
         releaseNoticeLine = getString(R.string.release_notice_line, version)
     }
 
-    /** Shows the last reply or status kept on the watch, marked as outdated by the same rule as a live one. */
+    /** Shows the last status and reply kept on the watch, marked as outdated by the same rule as live ones. */
     private fun restoreLastKnownState() {
-        val (message, receivedAt) = runCatching { lastRelayStore.load() }.getOrNull() ?: return
-        lastKnownStateCache.restore(message, receivedAt)
-        when (message) {
-            is SyncMessage.AssistantReply -> voiceStatus = RelayText.reply(this, message)
-            is SyncMessage.SystemStatus -> systemStatus = RelayText.statusLine(this, message)
-            else -> Unit
+        val status = runCatching { lastRelayStore.loadStatus() }.getOrNull()
+        val reply = runCatching { lastRelayStore.loadReply() }.getOrNull()
+        val newest = listOfNotNull(status, reply).maxByOrNull { it.second } ?: return
+        lastKnownStateCache.restore(newest.first, newest.second)
+        (reply?.first as? SyncMessage.AssistantReply)?.let { voiceStatus = RelayText.reply(this, it) }
+        (status?.first as? SyncMessage.SystemStatus)?.let {
+            systemStatus = RelayText.statusLine(this, it)
+            if (it.stopRestored == true) stopRestoredLine = getString(R.string.stop_restored_line)
         }
         systemStatusStale = lastKnownStateCache.isStale()
         companionAvailable = CriticalActionGate.isAvailable(lastKnownStateCache)
@@ -588,8 +653,10 @@ class MainActivity : ComponentActivity() {
 
     private fun refreshServerSecurity() {
         securityStatus = getString(R.string.security_loading)
+        replyDeadlines.begin(ReplyDeadlines.SECURITY, System.currentTimeMillis())
         relayTransport.requestServerSecurity { result ->
             if (result.isFailure) runOnUiThread {
+                replyDeadlines.done(ReplyDeadlines.SECURITY)
                 securityStatus = getString(R.string.status_phone_unavailable)
                 hapticAlertPlayer.play(AlertSeverity.WARNING)
             }
@@ -597,10 +664,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refreshSystemStatus() {
-        systemStatus = getString(R.string.status_loading)
+        // the last known state stays on the screen while the new one is on its way
+        if (systemStatus == null) systemStatus = getString(R.string.status_loading) else statusNote = getString(R.string.status_loading)
+        replyDeadlines.begin(ReplyDeadlines.STATUS, System.currentTimeMillis())
         relayTransport.requestSystemStatus { result ->
             if (result.isFailure) runOnUiThread {
-                systemStatus = getString(R.string.status_phone_unavailable)
+                replyDeadlines.done(ReplyDeadlines.STATUS)
+                statusNote = getString(R.string.status_phone_unavailable)
                 hapticAlertPlayer.play(AlertSeverity.WARNING)
             }
         }
@@ -674,6 +744,9 @@ fun HydraWatchApp(
     confirmArmed: Boolean = false,
     presenceAvailable: Boolean = false,
     presenceOn: Boolean = false,
+    presenceLine: String? = null,
+    statusNote: String? = null,
+    earlierAlerts: List<String> = emptyList(),
     onConfirmTap: () -> Unit = {},
     onDeclineConfirmation: () -> Unit = {},
     onTogglePresence: () -> Unit = {},
@@ -743,6 +816,16 @@ fun HydraWatchApp(
                         }
                     }
                 }
+                earlierAlerts.forEach { text ->
+                    item {
+                        Text(text = text, style = MaterialTheme.typography.caption2, textAlign = TextAlign.Center)
+                    }
+                }
+                presenceLine?.let { text ->
+                    item {
+                        Text(text = text, style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center)
+                    }
+                }
                 item {
                     Text(
                         text = systemStatus ?: stringResource(R.string.status_placeholder),
@@ -760,6 +843,11 @@ fun HydraWatchApp(
                             style = MaterialTheme.typography.caption2,
                             textAlign = TextAlign.Center,
                         )
+                    }
+                }
+                statusNote?.let { text ->
+                    item {
+                        Text(text = text, style = MaterialTheme.typography.caption2, textAlign = TextAlign.Center)
                     }
                 }
                 canOtaLine?.let { text ->
