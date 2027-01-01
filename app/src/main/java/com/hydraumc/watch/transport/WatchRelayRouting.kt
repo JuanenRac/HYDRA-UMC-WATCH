@@ -31,10 +31,10 @@ object WatchRelayRouting {
      * routing other message types to these same two paths.
      */
     fun decide(path: String, rawBytes: ByteArray, alertsEnabled: Boolean = true, releaseNoticeEnabled: Boolean = true): String? {
-        if (path !in setOf(WatchRelayPaths.ASSISTANT_REPLY, WatchRelayPaths.SYSTEM_STATUS, WatchRelayPaths.SERVER_SECURITY, WatchRelayPaths.ALERT, WatchRelayPaths.CANOTA_PROGRESS, WatchRelayPaths.STOP_RESTORED, WatchRelayPaths.RELEASE_NOTICE, WatchRelayPaths.SAFETY_LIMITS)) return null
+        if (path !in setOf(WatchRelayPaths.ASSISTANT_REPLY, WatchRelayPaths.SYSTEM_STATUS, WatchRelayPaths.SERVER_SECURITY, WatchRelayPaths.ALERT, WatchRelayPaths.CANOTA_PROGRESS, WatchRelayPaths.STOP_RESTORED, WatchRelayPaths.RELEASE_NOTICE, WatchRelayPaths.SAFETY_LIMITS, WatchRelayPaths.PRESENCE_STATUS)) return null
         val raw = rawBytes.decodeToString()
         val message = runCatching { parseSyncMessage(raw) }.getOrNull() ?: return null
-        if (message !is SyncMessage.AssistantReply && message !is SyncMessage.SystemStatus && message !is SyncMessage.ServerSecurityStatus && message !is SyncMessage.Alert && message !is SyncMessage.CanOtaProgressStatus && message !is SyncMessage.StopRestoredStatus && message !is SyncMessage.ReleaseNotice && message !is SyncMessage.SafetyLimitsStatus) return null
+        if (message !is SyncMessage.AssistantReply && message !is SyncMessage.SystemStatus && message !is SyncMessage.ServerSecurityStatus && message !is SyncMessage.Alert && message !is SyncMessage.CanOtaProgressStatus && message !is SyncMessage.StopRestoredStatus && message !is SyncMessage.ReleaseNotice && message !is SyncMessage.SafetyLimitsStatus && message !is SyncMessage.PresenceStatus) return null
         // alerts pushed by the phone are taken only while the option is on
         if (message is SyncMessage.Alert && !alertsEnabled) return null
         // a notice of a new release is taken only while the operator not switched off (on by default)
@@ -48,6 +48,7 @@ object WatchRelayRouting {
             is SyncMessage.StopRestoredStatus -> WatchRelayPaths.STOP_RESTORED
             is SyncMessage.ReleaseNotice -> WatchRelayPaths.RELEASE_NOTICE
             is SyncMessage.SafetyLimitsStatus -> WatchRelayPaths.SAFETY_LIMITS
+            is SyncMessage.PresenceStatus -> WatchRelayPaths.PRESENCE_STATUS
             else -> WatchRelayPaths.SERVER_SECURITY
         }
         if (path != expected) return null

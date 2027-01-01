@@ -4,9 +4,10 @@
 // GPL-3.0 - see LICENSE
 //
 // What the app checks about a downloaded release asset: the digest rule of the phone app (the `sha256:` digest of the
-// release feed must match the bytes; a feed without one cannot be compared) and, only when the switch is on (off by
-// default, `updates.require_release_signature` in watch.cfg), the Ed25519 signature of the release (`<asset>.sig`,
-// base64, over the exact bytes) against the pinned public key of the releases. Pure Kotlin: BigInteger and SHA-512 of
+// release feed must match the bytes; a feed without one cannot be compared) and, only when the caller asks for it,
+// the Ed25519 signature of the release (`<asset>.sig`,
+// base64, over the exact bytes) against the pinned public key of the releases. The app does not call it: the update that
+// comes through the phone is checked by its own rules (update/AppUpdate.kt). Pure Kotlin: BigInteger and SHA-512 of
 // the platform, no network and no private key.
 // =============================================================================
 package com.hydraumc.watch.update
@@ -26,13 +27,13 @@ object ReleaseSignature {
         /** The feed published a digest and the bytes do not match it. */
         DIGEST_MISMATCH,
 
-        /** The switch is on and the release has no `.sig`. */
+        /** A signature was asked for and the release has no `.sig`. */
         SIGNATURE_MISSING,
 
-        /** The switch is on and the `.sig` is not 64 bytes of base64. */
+        /** A signature was asked for and the `.sig` is not 64 bytes of base64. */
         SIGNATURE_MALFORMED,
 
-        /** The switch is on and the signature does not verify against the pinned key. */
+        /** A signature was asked for and it does not verify against the pinned key. */
         SIGNATURE_INVALID,
     }
 

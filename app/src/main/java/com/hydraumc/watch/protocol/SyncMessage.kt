@@ -38,6 +38,8 @@ val SAFETY_FIELDS = listOf("armRequired", "requireControllerId", "motionEnabled"
 /** What became of a change: done, left to the phone because it would lower a protection, or not accepted. */
 val SAFETY_OUTCOMES = listOf("applied", "needs_phone", "refused")
 private const val MAX_AUDIT_SECONDS = 3600
+/** What the server said to a presence heartbeat. */
+val PRESENCE_RESULTS = listOf("confirmed", "refused")
 
 /**
  * No message of this protocol comes near this size; refusing a longer one before
@@ -144,6 +146,20 @@ sealed class SyncMessage {
         val robotsRunning: Int? = null,
         /** Whether an alarm is active on the plant, or null when the phone does not say. */
         val alarmActive: Boolean? = null,
+        /** Whether the server is stopped only because it restarted while stopped, or null when the phone does not know. */
+        val stopRestored: Boolean? = null,
+    ) : SyncMessage()
+
+    /**
+     * Phone -> watch: what the server said to the presence heartbeat number [sequence]: [result] is `confirmed` (the server took it) or
+     * `refused` (the server or the phone does not register the presence). No message at all means nobody knows.
+     */
+    @Serializable
+    @SerialName("presence_status")
+    data class PresenceStatus(
+        val protocolVersion: Int,
+        val sequence: Long,
+        val result: String,
     ) : SyncMessage()
 
     /**
@@ -329,6 +345,7 @@ fun parseSyncMessage(raw: String): SyncMessage {
             "estop_command",
             "alert",
             "presence_heartbeat",
+            "presence_status",
             "voice_confirm",
         )
     ) {
@@ -486,6 +503,14 @@ private fun validateProtocolMessage(message: SyncMessage) {
             }
             if (message.sequence < 0 || message.intervalSeconds !in 1..60) {
                 throw SyncMessageParseException("presence needs a sequence from 0 and an interval from 1 to 60 seconds")
+            }
+        }
+        is SyncMessage.PresenceStatus -> {
+            if (message.protocolVersion != CURRENT_PROTOCOL_VERSION) {
+                throw SyncMessageParseException("unsupported presence status protocol version ${message.protocolVersion}")
+            }
+            if (message.sequence < 0 || message.result !in PRESENCE_RESULTS) {
+                throw SyncMessageParseException("a presence status needs a sequence from 0 and a known result")
             }
         }
         is SyncMessage.VoiceConfirm -> {

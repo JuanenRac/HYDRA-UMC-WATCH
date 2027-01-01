@@ -39,7 +39,7 @@ class AlertNotifierTest {
         val presented = notifier(persistent = true).present(alert(AlertSeverity.CRITICAL), screenAttached = true, permissionGranted = true)
 
         assertEquals(AlertPresentation.PERSISTENT_NOTIFICATION, presented)
-        val posted = manager.getNotification(AlertNotifier.NOTIFICATION_ID)
+        val posted = manager.getNotification(AlertNotifier.CRITICAL_NOTIFICATION_ID)
         assertNotNull(posted)
         assertTrue(posted.flags and Notification.FLAG_ONGOING_EVENT != 0)
         assertEquals("pressure low on line 2", posted.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
@@ -51,7 +51,7 @@ class AlertNotifierTest {
         val presented = notifier(persistent = false).present(alert(AlertSeverity.CRITICAL), screenAttached = true, permissionGranted = true)
 
         assertEquals(AlertPresentation.NOTIFICATION, presented)
-        assertEquals(0, manager.getNotification(AlertNotifier.NOTIFICATION_ID).flags and Notification.FLAG_ONGOING_EVENT)
+        assertEquals(0, manager.getNotification(AlertNotifier.CRITICAL_NOTIFICATION_ID).flags and Notification.FLAG_ONGOING_EVENT)
     }
 
     @Test
@@ -77,8 +77,23 @@ class AlertNotifierTest {
         notifier(true).present(alert(AlertSeverity.CRITICAL), screenAttached = true, permissionGranted = true)
         notifier(true).present(alert(AlertSeverity.CRITICAL), screenAttached = true, permissionGranted = true)
 
-        val channel = (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).getNotificationChannel(AlertNotifier.CHANNEL_ID)
+        val channel = (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).getNotificationChannel(AlertNotifier.CRITICAL_CHANNEL_ID)
         assertNotNull(channel)
         assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
+        assertTrue("a critical alert vibrates with the app closed", channel.shouldVibrate())
+    }
+
+    @Test
+    fun `a later warning does not replace a critical alert nobody has seen`() {
+        notifier(true).present(alert(AlertSeverity.CRITICAL), screenAttached = false, permissionGranted = true)
+        notifier(true).present(alert(AlertSeverity.CRITICAL), screenAttached = false, permissionGranted = true)
+        notifier(true).present(alert(AlertSeverity.WARNING), screenAttached = false, permissionGranted = true)
+
+        assertNotNull(manager.getNotification(AlertNotifier.CRITICAL_NOTIFICATION_ID))
+        assertNotNull(manager.getNotification(AlertNotifier.CRITICAL_NOTIFICATION_ID + 1))
+        assertNotNull(manager.getNotification(AlertNotifier.NOTIFICATION_ID))
+        AlertNotifier.cancelAll(context)
+        assertNull(manager.getNotification(AlertNotifier.CRITICAL_NOTIFICATION_ID))
+        assertNull(manager.getNotification(AlertNotifier.NOTIFICATION_ID))
     }
 }

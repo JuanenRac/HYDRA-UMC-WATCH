@@ -14,11 +14,28 @@ package com.hydraumc.watch.transport
 class PendingVoiceRequest(private val timeoutMs: Long = DEFAULT_TIMEOUT_MS) {
     private var requestId: String? = null
     private var startedAtMs: Long = 0L
+    private var confirmation = false
+    private var reported = false
 
-    /** Starts waiting for [id]; any earlier pending request is forgotten. */
-    fun begin(id: String, nowMs: Long) {
+    /** Starts waiting for [id]; any earlier pending request is forgotten. [isConfirmation] marks a confirmed order. */
+    fun begin(id: String, nowMs: Long, isConfirmation: Boolean = false) {
         requestId = id
         startedAtMs = nowMs
+        confirmation = isConfirmation
+        reported = false
+    }
+
+    /**
+     * Gives up waiting (no answer in time, or the send failed). Returns true for a confirmed order: nobody knows whether it was
+     * done, and its late answer is still accepted. Any other request is forgotten.
+     */
+    fun giveUp(): Boolean {
+        if (confirmation && requestId != null) {
+            reported = true
+            return true
+        }
+        requestId = null
+        return false
     }
 
     /**
@@ -32,7 +49,7 @@ class PendingVoiceRequest(private val timeoutMs: Long = DEFAULT_TIMEOUT_MS) {
     }
 
     /** True when a request has been waiting longer than the timeout. */
-    fun isExpired(nowMs: Long): Boolean = requestId != null && nowMs - startedAtMs >= timeoutMs
+    fun isExpired(nowMs: Long): Boolean = requestId != null && !reported && nowMs - startedAtMs >= timeoutMs
 
     /** Forgets the pending request (after reporting the timeout, or a failed send). */
     fun clear() {

@@ -90,7 +90,7 @@ if errorlevel 1 (
     echo [X] The selected device is not a watch ^(ro.build.characteristics has no "watch"^).
     goto :error
 )
-for /f "tokens=2 delims==" %%A in ('"%HYDRA_UMC_ADB%" -s "%HYDRA_UMC_SERIAL%" shell dumpsys package %HYDRA_UMC_PACKAGE% ^| findstr /r /c:"^versionName="') do set "HYDRA_UMC_INSTALLED_VERSION=%%A"
+for /f "tokens=2 delims==" %%A in ('"%HYDRA_UMC_ADB%" -s "%HYDRA_UMC_SERIAL%" shell dumpsys package %HYDRA_UMC_PACKAGE% ^| findstr /r /c:"versionName="') do set "HYDRA_UMC_INSTALLED_VERSION=%%A"
 if not defined HYDRA_UMC_INSTALLED_VERSION (
     echo [X] %HYDRA_UMC_PACKAGE% is not installed on the selected device.
     echo     Install an initial trusted APK with run.bat or adb install first.
@@ -98,7 +98,7 @@ if not defined HYDRA_UMC_INSTALLED_VERSION (
 )
 
 REM Semantic comparison rejects malformed tags; it never guesses from a label.
-python -c "import re,sys; p=lambda v: tuple(map(int,re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)',v.strip()).groups())) if re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)',v.strip()) else None; old,new=p(sys.argv[1]),p(sys.argv[2]); sys.exit(0 if old and new and new>old else 1)" "%HYDRA_UMC_INSTALLED_VERSION%" "%HYDRA_UMC_REMOTE_TAG%"
+python "%~dp0tools\newer_version.py" "%HYDRA_UMC_INSTALLED_VERSION%" "%HYDRA_UMC_REMOTE_TAG%"
 if errorlevel 1 (
     echo [OK] Watch is already current or the release tag is invalid.
     echo      Installed: v%HYDRA_UMC_INSTALLED_VERSION%  Latest: %HYDRA_UMC_REMOTE_TAG%

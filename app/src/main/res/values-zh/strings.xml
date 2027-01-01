@@ -45,13 +45,16 @@
     <string name="presence_start">我在工作单元内（在岗）</string>
     <string name="presence_stop">结束在岗</string>
     <string name="presence_notification_title">在岗已开启</string>
-    <string name="presence_notification_text">设备已知晓您在工作单元内。</string>
+    <string name="presence_notification_text">工厂系统已确认您在工作单元内。</string>
+    <string name="presence_waiting">正在等待工厂系统确认您在工作单元内。</string>
+    <string name="presence_unconfirmed">未确认：工厂系统可能不知道您在工作单元内。</string>
+    <string name="presence_refused">已拒绝：工厂系统未登记您的在场状态。</string>
     <string name="confirm_first_tap">确认指令（点按两次）</string>
     <string name="confirm_second_tap">再次点按以确认</string>
     <string name="confirm_cancel">取消指令</string>
     <string name="confirm_tap_again">请在 %1$d 秒内再次点按以确认。</string>
     <string name="confirm_sent">已通过配对手机发送确认…</string>
-    <string name="confirm_not_sent">无法发送确认，请重新说出指令。</string>
+    <string name="confirm_unknown">无法确定指令是否已执行。重复之前请先查看机器人。</string>
     <string name="confirm_expired">确认已过期，请重新说出指令。</string>
     <string name="confirm_repeat_order">无法在手表上确认，请重新说出指令。</string>
     <string name="complication_title">@string/common_robots</string>
@@ -188,6 +191,7 @@
     <string name="safety_tap_again">请在 %1$d 秒内再点同一行以更改。</string>
     <string name="safety_sent">已发送到手机…</string>
     <string name="safety_not_sent">未发送：手机没有响应。</string>
+    <string name="safety_no_answer">无应答：限值可能没有改变。</string>
     <string name="safety_outcome_applied">完成：服务器已采用。</string>
     <string name="safety_outcome_needs_phone">这会降低一项保护：请在手机应用中操作。</string>
     <string name="safety_outcome_refused">服务器未接受。</string>

@@ -45,13 +45,16 @@
     <string name="presence_start">セル内にいます（在席）</string>
     <string name="presence_stop">在席を終了</string>
     <string name="presence_notification_title">在席中</string>
-    <string name="presence_notification_text">あなたがセル内にいることが設備に伝わっています。</string>
+    <string name="presence_notification_text">あなたがセル内にいることを設備が確認しました。</string>
+    <string name="presence_waiting">あなたがセル内にいることの設備側の確認を待っています。</string>
+    <string name="presence_unconfirmed">未確認：あなたがセル内にいることを設備が把握していない可能性があります。</string>
+    <string name="presence_refused">拒否：設備はあなたの在室を登録していません。</string>
     <string name="confirm_first_tap">指示を確認（2回タップ）</string>
     <string name="confirm_second_tap">もう一度タップして確認</string>
     <string name="confirm_cancel">指示を取り消す</string>
     <string name="confirm_tap_again">%1$d 秒以内にもう一度タップして確認します。</string>
     <string name="confirm_sent">ペアリング済みのスマートフォン経由で確認を送信しました…</string>
-    <string name="confirm_not_sent">確認を送信できませんでした。もう一度指示を話してください。</string>
+    <string name="confirm_unknown">指示が実行されたかどうか分かりません。繰り返す前にロボットを確認してください。</string>
     <string name="confirm_expired">確認の有効期限が切れました。もう一度指示を話してください。</string>
     <string name="confirm_repeat_order">ウォッチでは確認できません。もう一度指示を話してください。</string>
     <string name="complication_title">@string/common_robots</string>
@@ -188,6 +191,7 @@
     <string name="safety_tap_again">変更するには %1$d 秒以内に同じ行をもう一度タップしてください。</string>
     <string name="safety_sent">電話に送信しました…</string>
     <string name="safety_not_sent">送信できません：電話から応答がありません。</string>
+    <string name="safety_no_answer">応答なし：制限値は変更されていない可能性があります。</string>
     <string name="safety_outcome_applied">完了：サーバーに反映されました。</string>
     <string name="safety_outcome_needs_phone">保護が下がるため、電話のアプリで行ってください。</string>
     <string name="safety_outcome_refused">サーバーが受け付けませんでした。</string>

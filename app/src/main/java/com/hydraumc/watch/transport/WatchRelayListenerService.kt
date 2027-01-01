@@ -12,6 +12,7 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import com.hydraumc.watch.WatchConfig
+import com.hydraumc.watch.complication.ComplicationStaleAlarm
 import com.hydraumc.watch.complication.RobotsComplicationService
 import com.hydraumc.watch.tile.RobotsTileService
 import com.hydraumc.watch.haptics.HapticAlertPlayer
@@ -61,6 +62,11 @@ class WatchRelayListenerService : WearableListenerService() {
         // The one-use confirmation token lives only in the broadcast to a live screen: what is stored or held has none.
         val raw = WatchRelayRouting.withoutConfirmationToken(decided)
         val message0 = runCatching { parseSyncMessage(raw) }.getOrNull()
+        if (message0 is SyncMessage.PresenceStatus) {
+            // what the server said to a heartbeat: only the running presence uses it
+            PresenceLinkHolder.link.onStatus(message0.result == "confirmed", System.currentTimeMillis())
+            return
+        }
         if (message0 is SyncMessage.Alert) {
             handleAlert(message0, raw)
             return
@@ -91,6 +97,7 @@ class WatchRelayListenerService : WearableListenerService() {
         // The last reply or status is kept on the watch, so a screen created later, a tile or a complication can show it.
         runCatching { LastRelayStore(SharedPrefsKeyValueStore(this)).save(raw) }
         if (message0 is SyncMessage.SystemStatus) {
+            ComplicationStaleAlarm.schedule(this, System.currentTimeMillis(), config.complicationStaleAfterMs)
             RobotsComplicationService.requestUpdate(this)
             RobotsTileService.requestUpdate(this)
         }

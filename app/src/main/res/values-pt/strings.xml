@@ -45,13 +45,16 @@
     <string name="presence_start">Estou na célula (presença)</string>
     <string name="presence_stop">Terminar presença</string>
     <string name="presence_notification_title">Presença ativa</string>
-    <string name="presence_notification_text">A fábrica sabe que está na célula.</string>
+    <string name="presence_notification_text">A instalação confirmou que está na célula.</string>
+    <string name="presence_waiting">A aguardar que a instalação confirme que está na célula.</string>
+    <string name="presence_unconfirmed">NÃO confirmado: a instalação pode não saber que está na célula.</string>
+    <string name="presence_refused">Recusado: a instalação não regista a sua presença.</string>
     <string name="confirm_first_tap">Confirmar ordem (toque duas vezes)</string>
     <string name="confirm_second_tap">Toque outra vez para confirmar</string>
     <string name="confirm_cancel">Cancelar ordem</string>
     <string name="confirm_tap_again">Toque outra vez em %1$d s para confirmar.</string>
     <string name="confirm_sent">Confirmação enviada através do telemóvel emparelhado…</string>
-    <string name="confirm_not_sent">Não foi possível enviar a confirmação. Diga a ordem outra vez.</string>
+    <string name="confirm_unknown">Não se sabe se a ordem foi executada. Verifique o robô antes de a repetir.</string>
     <string name="confirm_expired">A confirmação expirou. Diga a ordem outra vez.</string>
     <string name="confirm_repeat_order">Não é possível confirmar no relógio. Diga a ordem outra vez.</string>
     <string name="complication_title">@string/common_robots</string>
@@ -188,6 +191,7 @@
     <string name="safety_tap_again">Toque na mesma linha de novo em %1$d s para alterar.</string>
     <string name="safety_sent">Enviado para o telemóvel…</string>
     <string name="safety_not_sent">Não enviado: o telemóvel não respondeu.</string>
+    <string name="safety_no_answer">Sem resposta: o limite pode não ter mudado.</string>
     <string name="safety_outcome_applied">Feito: o servidor aceitou.</string>
     <string name="safety_outcome_needs_phone">Isto baixa uma proteção: faça-o na aplicação do telemóvel.</string>
     <string name="safety_outcome_refused">O servidor não aceitou.</string>

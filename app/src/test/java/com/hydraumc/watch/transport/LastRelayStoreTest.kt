@@ -53,6 +53,18 @@ class LastRelayStoreTest {
     }
 
     @Test
+    fun `an answer of the assistant does not wipe the state of the plant`() {
+        var clock = 1L
+        val store = LastRelayStore(MapStore(), now = { clock })
+        val alarm = status.copy(alarmActive = true)
+        store.save(alarm.toJson())
+        clock = 2L
+        store.save(reply.toJson())
+        assertEquals(alarm to 1L, store.loadStatus())
+        assertEquals(reply to 2L, store.loadReply())
+    }
+
+    @Test
     fun `nothing else is kept`() {
         val store = LastRelayStore(MapStore())
         val security = SyncMessage.ServerSecurityStatus(
@@ -84,7 +96,7 @@ class LastRelayStoreTest {
     @Test
     fun `damaged text is cleared`() {
         val backing = MapStore()
-        backing.put("last_relay_message", "{broken", 1L)
+        backing.put("last_system_status", "{broken", 1L)
         assertNull(LastRelayStore(backing, now = { 2L }).load())
         assertTrue(backing.texts.isEmpty())
     }
