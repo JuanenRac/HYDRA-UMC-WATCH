@@ -33,6 +33,8 @@ object WatchRelayPaths {
     const val STOP_RESTORED = "/hydra-umc/stop-restored/v1"
     /** Phone -> watch: a newer release exists (the phone decided; the watch only shows it). */
     const val RELEASE_NOTICE = "/hydra-umc/release-notice/v1"
+    /** Phone -> watch: the switches of the watch app, sent when the person presses the button on the phone. */
+    const val WATCH_SETTINGS = "/hydra-umc/watch-settings/v1"
     /** Watch -> phone: asks for the four safety limits the watch shows (the answer comes on [SAFETY_LIMITS]). */
     const val SAFETY_LIMITS_REQUEST = "/hydra-umc/safety-limits-request/v1"
     /** Watch -> phone: one of the four limits set to a value; the phone applies it only when it does not lower a protection. */

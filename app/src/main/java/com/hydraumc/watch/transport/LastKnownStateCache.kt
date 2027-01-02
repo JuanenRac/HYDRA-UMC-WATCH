@@ -30,6 +30,19 @@ class LastKnownStateCache(
     }
 
     private var cached: CachedRelayState? = null
+    private var heardAtMs: Long? = null
+
+    /** Records that the phone said something that is not kept as the last state (limits, security, flash progress). */
+    fun heard() {
+        heardAtMs = now()
+    }
+
+    /** When the phone was last heard, by a kept state or by anything else; null when never. */
+    private fun lastHeardMs(): Long? = listOfNotNull(cached?.receivedAtMs, heardAtMs).maxOrNull()
+
+    fun everHeard(): Boolean = lastHeardMs() != null
+
+    fun isPhoneSilent(): Boolean = lastHeardMs().let { it != null && now() - it >= staleAfterMs }
 
     /** Records a real, freshly received message as the new last-known state. */
     fun update(message: SyncMessage) {
@@ -68,5 +81,6 @@ class LastKnownStateCache(
 
     fun clear() {
         cached = null
+        heardAtMs = null
     }
 }

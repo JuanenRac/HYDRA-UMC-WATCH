@@ -4,8 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- The alerts, presence, two-step confirmation and tile switches can be set from the phone app, which sends them when the person presses its button. `settings.accept_from_phone = false` in `watch.cfg` keeps the file as the only word on them. It needs a phone app that sends them; not tried on a real watch.
+
 ### Fixed
 
+- Any valid message of the phone counts as a sign of it, so a safety limit can be changed as soon as the limits arrive.
+- The Gradle distribution is checked against its SHA-256.
+- The CHANGELOG states the tool versions the repository really uses.
 - The presence notification no longer says that the plant knows you are in the cell unless the server has just answered a heartbeat: it says waiting, not confirmed or refused, and it vibrates when the confirmation is lost. It needs a phone app that sends the answer back.
 - A confirmed order with no answer is reported as unknown ("check the robot before repeating it"), and a late answer is still shown.
 - The highest motion preset is tightened step by step from the wrist (fast, medium, slow) instead of asking for the next faster one first.
@@ -77,7 +84,7 @@ All notable changes to this project are documented here.
 
 ## [0.3.6] - The Gradle libraries are updated
 
-- The Gradle libraries are updated (Compose BOM 2026.11, AGP 9.5.3, Gradle 9.9.2), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 35.
+- The Gradle libraries are updated (Compose BOM 2026.09.00, AGP 9.5.2, Gradle 9.9.1), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 35.
 - **The README says that the presence heartbeat is passed on:** the relay of the phone and the rule of the server exist, both optional and off by default.
 
 ## [0.3.5]
