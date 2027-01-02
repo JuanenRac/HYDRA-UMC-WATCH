@@ -325,6 +325,10 @@ class MainActivity : ComponentActivity() {
                     window.decorView.removeCallbacks(canOtaClear)
                     if (canOtaFinished(message.phase)) window.decorView.postDelayed(canOtaClear, CANOTA_LINE_SHOWN_AFTER_END_MS)
                 }
+                is SyncMessage.WatchSettings -> {
+                    // the screen is made again so every switch is read anew
+                    recreate()
+                }
                 is SyncMessage.StopRestoredStatus -> {
                     // read only and silent: one line while the phone says the stop was restored after a restart; false clears it
                     stopRestoredLine = if (message.restored) getString(R.string.stop_restored_line) else null
@@ -336,6 +340,7 @@ class MainActivity : ComponentActivity() {
                 is SyncMessage.SafetyLimitsStatus -> {
                     // the four limits as the server holds them; after a change the sentence says what became of it (a change that would lower a protection is made on the phone)
                     safetyLimits = message
+                    phoneHeard(held)
                     replyDeadlines.done(ReplyDeadlines.LIMITS)
                     safetyArmed = null
                     safetyNote = when (message.outcome) {
@@ -349,6 +354,7 @@ class MainActivity : ComponentActivity() {
                 is SyncMessage.ServerSecurityStatus -> {
                     // read only: it is shown, never acted on, and it does not speak or vibrate (it is a glance, not an alert)
                     replyDeadlines.done(ReplyDeadlines.SECURITY)
+                    phoneHeard(held)
                     securityStatus = securityStatusText(message)
                 }
                 else -> Unit
@@ -390,6 +396,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** Any valid message of the phone proves it is there; one kept from before this screen existed does not. */
+    private fun phoneHeard(held: Boolean) {
+        if (held) return
+        lastKnownStateCache.heard()
+        companionAvailable = true
     }
 
     private fun onDeclineConfirmation() {

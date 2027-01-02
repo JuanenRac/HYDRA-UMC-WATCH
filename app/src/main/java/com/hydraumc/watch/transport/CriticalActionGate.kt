@@ -26,8 +26,8 @@ enum class ActionAvailability {
  */
 object CriticalActionGate {
     fun availability(cache: LastKnownStateCache): ActionAvailability = when {
-        cache.current() == null -> ActionAvailability.NO_COMPANION_HEARTBEAT
-        cache.isStale() -> ActionAvailability.COMPANION_HEARTBEAT_STALE
+        !cache.everHeard() -> ActionAvailability.NO_COMPANION_HEARTBEAT
+        cache.isPhoneSilent() -> ActionAvailability.COMPANION_HEARTBEAT_STALE
         else -> ActionAvailability.AVAILABLE
     }
 

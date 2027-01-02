@@ -6,6 +6,8 @@
 package com.hydraumc.watch
 
 import android.content.Context
+import com.hydraumc.watch.transport.PhoneSettingsStore
+import com.hydraumc.watch.transport.SharedPrefsKeyValueStore
 
 /**
  * The settings of the watch app, read from `assets/watch.cfg` (key = value, `#` starts a comment). Every number is kept
@@ -27,6 +29,7 @@ data class WatchConfig(
     val tileEnabled: Boolean = true,
     val filterObscuredTouches: Boolean = true,
     val releaseNoticeEnabled: Boolean = true,
+    val acceptPhoneSettings: Boolean = true,
 ) {
     companion object {
         const val FILE_NAME = "watch.cfg"
@@ -65,12 +68,18 @@ data class WatchConfig(
                 tileEnabled = flag("tile.enabled", d.tileEnabled),
                 filterObscuredTouches = flag("security.filter_obscured_touches", d.filterObscuredTouches),
                 releaseNoticeEnabled = flag("updates.notice_enabled", d.releaseNoticeEnabled),
+                acceptPhoneSettings = flag("settings.accept_from_phone", d.acceptPhoneSettings),
             )
         }
 
-        /** The settings of the installed app; the defaults when the file cannot be read. */
-        fun load(context: Context): WatchConfig = runCatching {
-            parse(context.applicationContext.assets.open(FILE_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() })
-        }.getOrDefault(WatchConfig())
+        /** The settings of the installed app (the defaults when the file cannot be read), with the switches the phone sent over them. */
+        fun load(context: Context): WatchConfig {
+            val file = runCatching {
+                parse(context.applicationContext.assets.open(FILE_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() })
+            }.getOrDefault(WatchConfig())
+            return runCatching {
+                PhoneSettingsStore(SharedPrefsKeyValueStore(context, PhoneSettingsStore.STORE_NAME)).applyTo(file)
+            }.getOrDefault(file)
+        }
     }
 }

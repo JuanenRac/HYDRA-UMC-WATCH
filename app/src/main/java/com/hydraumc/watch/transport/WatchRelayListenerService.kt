@@ -67,6 +67,21 @@ class WatchRelayListenerService : WearableListenerService() {
             PresenceLinkHolder.link.onStatus(message0.result == "confirmed", System.currentTimeMillis())
             return
         }
+        if (message0 is SyncMessage.WatchSettings) {
+            if (!config.acceptPhoneSettings) return
+            PhoneSettingsStore(SharedPrefsKeyValueStore(this, PhoneSettingsStore.STORE_NAME)).save(message0)
+            // a presence switched off from the phone stops the heartbeat that is running
+            if (!message0.presence && PresenceHeartbeatService.running) PresenceHeartbeatService.stop(this)
+            RobotsTileService.requestUpdate(this)
+            if (RelayInboxHolder.inbox.screenAttached) {
+                sendBroadcast(
+                    Intent(ACTION_WATCH_RELAY_MESSAGE)
+                        .setPackage(packageName)
+                        .putExtra(EXTRA_WATCH_RELAY_MESSAGE, raw),
+                )
+            }
+            return
+        }
         if (message0 is SyncMessage.Alert) {
             handleAlert(message0, raw)
             return

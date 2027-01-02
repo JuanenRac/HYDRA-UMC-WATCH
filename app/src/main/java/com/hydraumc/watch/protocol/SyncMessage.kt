@@ -228,6 +228,21 @@ sealed class SyncMessage {
     ) : SyncMessage()
 
     /**
+     * Phone -> watch: the four switches of the watch app, sent only when the person presses the button on the phone. The watch
+     * keeps them over its own settings file, unless that file says `settings.accept_from_phone = false`. Turning presence on only
+     * offers the button: the operator still starts it on the watch.
+     */
+    @Serializable
+    @SerialName("watch_settings")
+    data class WatchSettings(
+        val protocolVersion: Int,
+        val alerts: Boolean,
+        val presence: Boolean,
+        val confirm: Boolean,
+        val tile: Boolean,
+    ) : SyncMessage()
+
+    /**
      * Watch -> phone: the operator wears the watch and is in the cell. Sent every few seconds while the presence option is on; the
      * phone passes it on and the server (not this watch) decides what a lost heartbeat means. [state] is LEFT when the operator
      * ended the presence on purpose, so a deliberate leave is told apart from a loss.
@@ -340,6 +355,7 @@ fun parseSyncMessage(raw: String): SyncMessage {
             "canota_progress_status",
             "stop_restored_status",
             "release_notice",
+            "watch_settings",
             "safety_limits_status",
             "safety_limits_change",
             "estop_command",
@@ -490,6 +506,11 @@ private fun validateProtocolMessage(message: SyncMessage) {
             }
             if (!releaseVersionPattern.matches(message.version)) {
                 throw SyncMessageParseException("release notice version must be two to four groups of digits")
+            }
+        }
+        is SyncMessage.WatchSettings -> {
+            if (message.protocolVersion != CURRENT_PROTOCOL_VERSION) {
+                throw SyncMessageParseException("unsupported watch settings protocol version ${message.protocolVersion}")
             }
         }
         is SyncMessage.Alert -> {
